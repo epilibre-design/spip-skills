@@ -1,0 +1,70 @@
+{
+  "skill_name": "plugin-ncore",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "J'utilise N-Core dans mon plugin (préfixe monplug) sans noiZetier. Je veux un type de noisette « grille » qui affiche les 4 derniers articles, et pour chaque article des noisettes enfants (titre, date) que l'éditeur peut ajouter et réordonner. Comment je déclare et j'écris ce type ?",
+      "expected_output": "Une noisette conteneur (conteneur: 'oui') rend ses enfants une seule fois, avec l'environnement de la page, avant son squelette : répéter <!--noisettes--> dans une boucle donne le même contenu à chaque article. Le contournement : un type non conteneur dont le squelette appelle conteneur_compiler dans la boucle, avec l'identifiant donné par #CONTENEUR_IDENTIFIER et id_article. Ses limites : noisette_dupliquer et noisette_supprimer ne traitent pas ses enfants.",
+      "files": [],
+      "expectations": [
+        "Dit qu'une noisette conteneur rend ses enfants une seule fois, avant son squelette et avec l'environnement de la page, et que <!--noisettes--> dans une boucle répète le même contenu",
+        "Propose un type non conteneur dont le squelette appelle conteneur_compiler (INCLURE fond=conteneur_compiler) dans la boucle ARTICLES, avec id_article",
+        "Calcule l'identifiant du conteneur des enfants avec #CONTENEUR_IDENTIFIER (ou conteneur_identifier) sur type_noisette et id_noisette, au format type|noisette|id",
+        "Signale que noisette_dupliquer et noisette_supprimer ne traitent pas les enfants d'un type non conteneur (copie sans enfants, enfants orphelins)",
+        "N'invente pas d'option YAML ou de balise N-Core qui rendrait les enfants par élément de boucle"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "J'ai ajouté un nouveau type de noisette YAML dans mon plugin et j'ai appelé type_noisette_charger('monplug'). Les noisettes de ce type s'affichent vides, sans aucune erreur ni log. Le squelette du type lit #ENV{id_article}. Qu'est-ce qui se passe ?",
+      "expected_output": "type_noisette_charger() ne vide pas les caches ezcache de N-Core (ajax, inclusions, contextes). Une page rendue avant le chargement y a inscrit le type absent avec un contexte vide : la noisette ne reçoit plus id_article. Appeler type_noisette_decacher('monplug') après le chargement. Autre cause à vérifier : un type sans champ contexte ne reçoit aucune variable de la page (type_noisette_charger le normalise en tableau vide, que noisette_contextualiser lit comme une liste vide), contrairement au modèle YAML qui annonce env : déclarer contexte: ['id_article'] ou 'env'.",
+      "files": [],
+      "expectations": [
+        "Identifie les caches de types de N-Core (ajax, inclusions, contextes, gérés par Cache Factory / ezcache) comme cause",
+        "Explique que type_noisette_charger() ne vide pas ces caches",
+        "Prescrit type_noisette_decacher('monplug') après type_noisette_charger()",
+        "Relie le symptôme au contexte : le type absent du cache reçoit un contexte vide, donc pas d'id_article",
+        "Vérifie le champ contexte du YAML : absent, il ne transmet aucune variable de la page (malgré le modèle qui annonce env) ; déclarer contexte: ['id_article'] ou 'env'"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Sur mon site avec N-Core 1.2.0, la première visite d'une page avec des noisettes marche, mais au rechargement j'ai « Call to undefined function noisette_encapsuler() ». Je n'ai rien réglé sur l'inclusion. Pourquoi et comment corriger ?",
+      "expected_output": "Sans service du plugin, N-Core insère les noisettes en inclusion dynamique (ncore_type_noisette_initialiser_inclusion renvoie true), malgré le schéma YAML qui annonce statique. Le code dynamique écrit dans le cache de la page appelle noisette_encapsuler(), défini dans ncore_fonctions.php, qui n'est pas chargé quand la page est servie depuis le cache. Corrections : service <prefixe>_type_noisette_initialiser_inclusion renvoyant false, ou inclusion: 'statique' dans le YAML du type ; sinon charger ncore_fonctions (correctif amont).",
+      "files": [],
+      "expectations": [
+        "Dit que l'inclusion par défaut de N-Core est dynamique (service ncore_type_noisette_initialiser_inclusion), et ne la croit pas statique sur la foi du schéma YAML",
+        "Explique que la page servie depuis le cache exécute le code sans charger ncore_fonctions.php, où est défini noisette_encapsuler()",
+        "Propose le service <prefixe>_type_noisette_initialiser_inclusion() renvoyant false dans ncore/<prefixe>.php, ou inclusion: 'statique' dans le YAML",
+        "Mentionne la conséquence de l'inclusion statique : le HTML des noisettes entre dans le cache de la page"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Dans mon plugin d'édition fondé sur N-Core, je déplace une noisette avec noisette_deplacer() puis je change un paramètre avec noisette_parametrer(). En base c'est bon, mais la page publique ne change pas. Que faire ?",
+      "expected_output": "Les opérations de N-Core écrivent le stockage (méta <plugin>_noisettes par défaut) mais n'invalident pas le cache des pages : appeler suivre_invalideur() après chaque opération. noisette_parametrer() stocke les valeurs telles quelles : les paramètres doivent être sérialisés comme à l'ajout.",
+      "files": [],
+      "expectations": [
+        "Dit que les opérations de N-Core n'invalident pas le cache des pages SPIP",
+        "Prescrit suivre_invalideur() après chaque opération, dans le plugin éditeur",
+        "Situe le stockage par défaut dans la méta <prefixe>_noisettes ([id_conteneur][rang])",
+        "Signale que noisette_parametrer() stocke 'parametres' tel quel : fusionner avec les paramètres existants et sérialiser"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Je veux utiliser N-Core dans mon plugin monplug sans noiZetier : des noisettes rangées par région de page (« entete », « article »), sans le <div class=\"noisette\"> ni le bloc ajax autour de chaque noisette, avec mes types dans un dossier à moi. Quels fichiers et quelles fonctions dois-je écrire, et comment j'affiche une région dans article.html ?",
+      "expected_output": "Les services sont des fonctions <prefixe>_<service> dans ncore/<prefixe>.php, trouvées par ncore_chercher_service. Pour des conteneurs propres : conteneur_verifier, conteneur_identifier, conteneur_construire (N-Core ne les fournit que pour les noisettes conteneur). Dossier : type_noisette_initialiser_dossier. Pas de capsule : _NCORE_ENCAPSULATION_AUTO à false dans les options (elle l'emporte sur le service, et vaut pour tous les plugins utilisant N-Core), et noisette_initialiser_encapsulation renvoyant false. Pas d'ajax : type_noisette_initialiser_ajax renvoyant false. Affichage : INCLURE fond=conteneur_compiler avec plugin et id_conteneur. Charger inc/ncore_conteneur dans monplug_fonctions.php pour rendre une noisette conteneur (défaut de la 1.2.0). En 1.2.0, conteneur_compiler.html lit #ENV{noisettes} après #SET{noisettes} et ne rend rien : le surcharger dans le plugin avec #GET{noisettes}.",
+      "files": [],
+      "expectations": [
+        "Place les services dans ncore/monplug.php, nommés monplug_<service>",
+        "Écrit conteneur_verifier, conteneur_identifier et conteneur_construire pour les conteneurs propres au plugin",
+        "Utilise type_noisette_initialiser_dossier pour le dossier des types",
+        "Coupe la capsule par define('_NCORE_ENCAPSULATION_AUTO', false) dans monplug_options.php (sinon le service est ignoré ; constante globale à tous les plugins utilisant N-Core) et par noisette_initialiser_encapsulation (false), et l'ajax par type_noisette_initialiser_ajax (false)",
+        "Affiche la région par une inclusion de conteneur_compiler avec plugin=monplug et id_conteneur",
+        "Signale l'erreur « Call to undefined function conteneur_identifier() » au rendu d'une noisette conteneur en 1.2.0 et son contournement (include_spip('inc/ncore_conteneur'))",
+        "Signale qu'en 1.2.0 conteneur_compiler.html ne rend aucune noisette (#SET puis #ENV) et qu'il faut le surcharger dans le plugin en lisant #GET{noisettes}"
+      ]
+    }
+  ]
+}
