@@ -85,3 +85,4 @@ composer tests-integration  # integration tests — real SPIP + SQLite3
 | Test a BOUCLE loop with DB fixtures (ordering, doublons, pagination) | `references/squelettes-test.md` |
 | Test `charger()`, `verifier()`, or `traiter()` directly | `references/formulaires-cvt-test.md` |
 | Test `#FORMULAIRE_{nom}` rendering or error display | `references/formulaires-cvt-test.md` §Testing the rendered template |
+| Check pages over HTTP on a running site (page cache, invalidation, browser measurements) | `references/http-test.md` |

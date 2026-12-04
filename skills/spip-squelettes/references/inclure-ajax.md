@@ -1,6 +1,7 @@
 # INCLURE & AJAX Reference
 
-Topics: INCLURE fragments, file resolution order, argument passing, AJAX partial reload.
+Topics: INCLURE fragments, static `#INCLURE` vs dynamic `<INCLURE>`, file resolution order, argument passing, AJAX
+partial reload.
 
 ---
 
@@ -11,10 +12,10 @@ Topics: INCLURE fragments, file resolution order, argument passing, AJAX partial
 ### Syntax forms
 
 ```html
-<!-- Basic include — mandatory, errors if fond missing -->
+<!-- Dynamic include: evaluated on every display of the page -->
 <INCLURE{fond=inc-sidebar} />
 
-<!-- Optional include — renders nothing if fond not found -->
+<!-- Static include: computed with the page, its HTML frozen in the page cache -->
 [(#INCLURE{fond=inc-sidebar})]
 
 <!-- Pass the full current environment -->
@@ -26,6 +27,48 @@ Topics: INCLURE fragments, file resolution order, argument passing, AJAX partial
 <!-- Mix: pass env + override one key -->
 <INCLURE{fond=inc-header,env,titre_page=Mon titre} />
 ```
+
+A missing fond behaves the same in both forms: `recuperer_fond()` reports a squelette error
+(`info_erreur_squelette2`, `ecrire/inc/utils.php`) and the visitor gets nothing (run on 4.4.31: `A=` and `B=` both
+empty). The brackets of `[(#INCLURE…)]` only make the surrounding text conditional, like any balise; they do not make
+the inclusion "optional".
+
+### Static `#INCLURE` or dynamic `<INCLURE>`
+
+The two forms differ in **when** the fragment runs, not in syntax sugar:
+
+| | `#INCLURE{fond=…}` (static) | `<INCLURE{fond=…} />` (dynamic) |
+|---|---|---|
+| Compiled to | a `recuperer_fond()` call made while the page is computed (`balise_INCLURE_dist`, `ecrire/public/balises.php`) | the text `<?php echo recuperer_fond(…); ?>` written **into** the page output (`calculer_inclure`, `ecrire/public/compiler.php`) |
+| Page served from its cache | fragment HTML already in the page: nothing runs | the cached page is `eval`ed (`ecrire/public/evaluer_page.php`): each fragment is fetched from its own cache, or computed |
+| Fragment's own `#CACHE` | only consulted when the page is recomputed; the result then lives as long as the **page** cache | applies on every display |
+| Cost on a cached page | none | one `recuperer_fond()` per inclusion and per display |
+
+Run on 4.4.31: a parent with `#CACHE{3600}` includes the same `#CACHE{0}` fragment (it prints `microtime(true)`) both
+ways; on the second hit the static value is unchanged, the dynamic one is new.
+
+Choose:
+
+- **Dynamic** when the fragment must change more often than the page (shorter `#CACHE`, `#CACHE{0}`), or to keep
+  `#SESSION` out of the page cache: a fragment using `#SESSION` raises a flag to the squelettes that compute it
+  (`cache_utilise_session`, `ecrire/public/assembler.php`), and their cache becomes one per session. Included
+  statically, it makes the whole page session-cached; included dynamically, the page cache stays shared. `{ajax}` is
+  accepted by both forms (`balise_INCLURE_dist` handles the option).
+- **Static** when the fragment is part of the page and changes with it (presentation blocks, components of a
+  generated squelette): no runtime cost once the page is cached, which matters when a page has many fragments (one
+  dynamic inclusion per block of a block editor means dozens of `recuperer_fond()` on every display).
+- Both forms still give the fragment its own cache entry when it is computed: a static fragment is reused, while that
+  cache is valid, by the next page computation that asks for the same fond and context.
+
+### Gotcha: code in a cached page runs without the `_fonctions.php` files
+
+A page served from its cache is only `eval`ed; plugin and squelette `*_fonctions.php` are loaded by
+`ecrire/public/parametrer.php` (`include_fichiers_fonctions()`), i.e. when something is **computed**. PHP written into
+the page output (a balise that emits `<?php … ?>`, as dynamic inclusions do) may therefore only call functions that are
+loaded on every hit (`*_options.php`, core), or must `include_spip()` what it needs itself. Otherwise the first
+display works and the next one, served from the cache, ends in "Call to undefined function"
+(observed on 4.4.28 with N-Core 1.2.0, whose `#NOISETTE_COMPILER` emits such PHP). `<?php echo
+recuperer_fond(…) ?>` is safe: `recuperer_fond()` is core and loads the rest when the fragment is computed.
 
 ### Argument passing
 
