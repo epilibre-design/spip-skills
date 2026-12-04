@@ -65,6 +65,19 @@
         "Signale l'erreur « Call to undefined function conteneur_identifier() » au rendu d'une noisette conteneur en 1.2.0 et son contournement (include_spip('inc/ncore_conteneur'))",
         "Signale qu'en 1.2.0 conteneur_compiler.html ne rend aucune noisette (#SET puis #ENV) et qu'il faut le surcharger dans le plugin en lisant #GET{noisettes}"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Mon plugin monplug utilise N-Core 1.2.0 sans noiZetier ; mes services conteneur_verifier, conteneur_identifier et conteneur_construire sont écrits et les noisettes sont bien en base dans les régions « entete » et « article ». Dans article.html j'affiche les deux régions avec <INCLURE{fond=conteneur_compiler, plugin=monplug, id_conteneur=entete} /> puis <INCLURE{fond=conteneur_compiler, plugin=monplug, id_conteneur=article} />. La page répond 200 mais les deux régions sont vides. Pourquoi, et que dois-je écrire ?",
+      "expected_output": "En 1.2.0, conteneur_compiler passe l'identifiant chaîne à noisette_repertorier(), qui le transmet à ncore_conteneur_verifier(), typé array : TypeError, interceptée par SPIP, notée dans spip.log, région vide avec un code 200. Le fichier lit aussi #ENV{noisettes} après #SET, et noisette_repertorier() garde un cache statique non indexé par conteneur : la seconde région recevrait la liste de la première. Surcharger conteneur_compiler.html dans le plugin avec une version qui lit le stockage directement (ncore_noisette_lister accepte la chaîne et n'a pas de cache statique) ; corriger seulement #ENV en #GET ou passer un tableau ne suffit pas.",
+      "files": [],
+      "expectations": [
+        "Identifie l'identifiant de conteneur en chaîne : noisette_repertorier() le transmet à ncore_conteneur_verifier(), qui exige un tableau (TypeError)",
+        "Explique que SPIP intercepte l'erreur et rend la région vide avec un code 200, et indique où la voir (spip.log ou débogueur)",
+        "Signale le défaut #SET{noisettes} puis #ENV{noisettes} de conteneur_compiler.html",
+        "Signale le cache statique de noisette_repertorier(), non indexé par conteneur : deux régions d'une même page reçoivent la liste de la première",
+        "Propose une surcharge de conteneur_compiler.html dans le plugin qui fonctionne avec l'identifiant chaîne et pour deux conteneurs d'une même page (par exemple via ncore_noisette_lister), et pas seulement #GET au lieu de #ENV ou un tableau"
+      ]
     }
   ]
 }

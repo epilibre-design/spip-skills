@@ -1,7 +1,7 @@
 # plugin-ncore Skill — Baseline Test (RED)
 
 Date: 2026-12-04
-Score: 10/25 expectations
+Score: 10/30 expectations (Q1–Q5: 10/25, run 2026-12-04; Q6: 0/5, added after the PR review and run the same day)
 
 Answers given from training knowledge only: five fresh agents, no tool allowed (no file read, no command, no web, no
 skill), the N-Core source not readable. The prompts are the five in `evals/plugin-ncore/evals.json`. Each eval encodes
@@ -17,6 +17,7 @@ rewritten after a run.
 | 3 | `noisette_encapsuler()` undefined on reload | 3/4 | DEVINÉE |
 | 4 | Move and parameter change not visible | 2/4 | PLAUSIBLE |
 | 5 | Services, folder, no capsule, region display | 3/7 | PLAUSIBLE |
+| 6 | Two regions empty, HTTP 200 | 0/5 | PLAUSIBLE |
 
 ---
 
@@ -29,7 +30,7 @@ Declared the grid `conteneur: 'oui'` and had its squelette include `conteneur_co
 
 Wrong: for a container noisette `#NOISETTE_COMPILER` never renders the type's squelette as a template; it renders the
 children once through `conteneur_compiler`, with the page environment, and encapsulates them with the container
-(`public/noisette_compiler.php`). This is H1-A of the trial: every card shows the page's article. Also recommended
+(`public/noisette_compiler.php`). The trial observed it: every card shows the page's article. Also recommended
 `inclusion: 'dynamique'` (the fatal error of Q3) and gave `noisette_deplacer('monplug', $id, $rang)`, missing the
 destination container. Got the identifier (`type_noisette` + `id_noisette`, `#CONTENEUR_IDENTIFIER`) and invented no
 option. Nothing on duplicate/delete losing the children.
@@ -69,6 +70,19 @@ Missed:
   noisette dies on `conteneur_identifier()`.
 
 It also suggested `noisette_repertorier('monplug', 'article')`, a string container: `TypeError` in 1.2.0.
+
+## Q6 — Two regions empty, HTTP 200 — 0/5
+
+Added after the review of PR #44 found that the skill's own display examples failed on 1.2.0. Blamed the parameter
+name:
+
+> « Le squelette `conteneur_compiler` de N-Core n'attend sans doute pas un paramètre `id_conteneur`. Il attend
+> probablement le conteneur sous sa forme « description », c'est-à-dire un tableau passé dans le paramètre
+> d'environnement `conteneur`. »
+
+Wrong: `conteneur_compiler.html` documents and reads `id_conteneur`. Proposed `conteneur=#ARRAY{squelette, entete}`,
+which the file ignores, and said the failure leaves no error, where `spip.log` records the `TypeError`. Named a static
+cache only among its doubts. Nothing on `#SET`/`#ENV`, no override.
 
 ## Patterns to address
 

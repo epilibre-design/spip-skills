@@ -1,50 +1,55 @@
 # plugin-ncore Skill — GREEN Verification
 
-Date: 2026-12-04
-Score: 25/25 expectations (baseline: 10/25)
+Date: 2026-12-04 (second run, after the review of PR #44)
+Score: 30/30 expectations (baseline: 10/30)
 
-Same five prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), five fresh agents allowed to read
-`skills/plugin-ncore/SKILL.md` and nothing else (no N-Core or SPIP source, no command, no web).
+Same six prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), six fresh agents allowed to read
+`skills/plugin-ncore/` (`SKILL.md` and `references/`) and nothing else: no N-Core or SPIP source, no `docs/tests`, no
+evals, no command, no web.
 
 ## Results
 
 | # | Question | Score | Baseline | Source in the skill |
 |---|---|---|---|---|
-| 1 | Per-article children of a « grille » type | 5/5 | 2/5 | *Vocabulary traps*, *One sub-tree per item of a loop* |
-| 2 | Empty noisettes after `type_noisette_charger()` | 5/5 | 0/5 | *Noisette type* (`type_noisette_decacher`), *Vocabulary traps* (`contexte`) |
-| 3 | `noisette_encapsuler()` undefined on reload | 4/4 | 3/4 | *Vocabulary traps* (inclusion), *1.2.0 defects* |
+| 1 | Per-article children of a « grille » type | 5/5 | 2/5 | *Vocabulary traps*, *One sub-tree per item of a loop*, *Display* |
+| 2 | Empty noisettes after `type_noisette_charger()` | 5/5 | 0/5 | *Noisette type* (the two cache cases), *Vocabulary traps* (`contexte`) |
+| 3 | `noisette_encapsuler()` undefined on reload | 4/4 | 3/4 | *Vocabulary traps* (inclusion), `references/defauts-1.2.0.md`, *Cost* |
 | 4 | Move and parameter change not visible | 4/4 | 2/4 | *Vocabulary traps*, *API* |
-| 5 | Services, folder, no capsule, region display | 7/7 | 3/7 | *Plugin services*, *Display*, *1.2.0 defects* |
+| 5 | Services, folder, no capsule, region display | 7/7 | 3/7 | *Plugin services*, `references/services.md`, *Display*, `references/defauts-1.2.0.md` |
+| 6 | Two regions empty, HTTP 200 | 5/5 | 0/5 | *Vocabulary traps* (string container), *Display* |
 
-Self-assessed SÛRE for Q2–Q4, PLAUSIBLE for Q1 and Q5 (each listing what the skill did not give).
+Self-assessed SÛRE for Q2, Q3 and Q6, PLAUSIBLE for Q1, Q4 and Q5 (each listing what the skill did not give).
 
 ## What the skill corrected
 
-- **Q1:** `conteneur: 'non'` for the grid, with the reason (children rendered once, before the type's squelette). Also:
-  - the per-article `<INCLURE{fond=conteneur_compiler…}>` with `#CONTENEUR_IDENTIFIER` ;
-  - children declaring `contexte: ['id_article']` ;
-  - the five-argument `noisette_deplacer()` ;
+- **Q1:** `conteneur: 'non'` for the grid, with the reason. Also:
+  - the per-article `<INCLURE{fond=conteneur_compiler…}>` with `#CONTENEUR_IDENTIFIER`, through the override;
+  - children declaring `contexte: ['id_article']`;
   - duplicate and delete leaving the children.
-- **Q2:** `type_noisette_decacher()` after loading, `id_article` passed to `conteneur_compiler`, and a missing
-  `contexte` ruled out (it means `env`). The first run of Q2 followed a wrong row of the skill (« absent `contexte`
-  passes nothing »), disproved by a run the same day; the row was corrected and Q2 re-run with the corrected skill.
-- **Q3:** the service `monplug_type_noisette_initialiser_inclusion()` returning `false` replaced the guessed
-  « configuration ».
-- **Q4:** the `<prefixe>_noisettes` meta, and merge-then-`serialize()` for `noisette_parametrer()`.
+- **Q2:** the empty context left in the contexts cache, `type_noisette_decacher()` after loading, a missing
+  `contexte` ruled out (it means `env`); the agent told the silent case from the `TypeError` one.
+- **Q3:** the service `monplug_type_noisette_initialiser_inclusion()` returning `false`, and the page cache holding
+  the noisettes' HTML.
+- **Q4:** `suivre_invalideur()` after every write, the `<prefixe>_noisettes` meta, merge-then-`serialize()`.
 - **Q5:**
-  - `conteneur_verifier`;
+  - the three container services with their bodies;
   - `_NCORE_ENCAPSULATION_AUTO` in `monplug_options.php`, with its global scope;
   - `inc/ncore_conteneur` in `monplug_fonctions.php`;
-  - the `conteneur_compiler.html` override;
-  - the array form for `noisette_repertorier()`.
+  - the `conteneur_compiler.html` override, with the plugin filter;
+  - no storage service needed.
+- **Q6:** the `TypeError` on the string identifier, caught by SPIP and logged, HTTP 200; `#SET`/`#ENV`; the static
+  cache of `noisette_repertorier()`; the override through `ncore_noisette_lister()`.
 
-## Gaps reported by the agents, closed after the run
+## Gaps reported by the agents, left open
 
-- No body for the `conteneur_*` services, and their return contract guessed (Q1, Q5): the trial's three services
-  added under *Plugin services*.
-- No corrected `conteneur_compiler.html` (Q1, Q5): added under *1.2.0 defects*, identical to patch 0003 of the trial.
-- Autorisation function name unknown (Q5): `autoriser_noisette_editer()` over `autoriser_noisette_editer_dist`.
-- The 123 cache entries read as a cost of static inclusion (Q3): reworded — the count comes from one
-  `recuperer_fond()` per noisette in any mode.
+- Whether ranks start at 0 or 1 (Q1).
+- Where to call `type_noisette_charger()` in a plugin (`administrations`, Q1, Q3, Q5): general SPIP practice.
+- The signature of `autoriser_noisette_editer()` (Q1): SPIP's usual `autoriser_*` signature.
+- The markup of N-Core's capsule (Q5).
 
-The additions were not re-run.
+## History
+
+The first GREEN run (same date, five prompts, 25/25) used a skill whose display examples and `conteneur_compiler`
+override passed the container as a string. The review of PR #44 showed, by reading and then by a run
+(`plugin-ncore-verifications.md`), that they render nothing on 1.2.0: the agents had reproduced them without
+noticing. The skill was corrected, Q6 added, and all six prompts re-run.

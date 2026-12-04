@@ -14,7 +14,7 @@ In this repository, skills are version-controlled in `skills/` and installed to 
 ## Available skills
 
 Skill names are prefixed by scope: `spip-*` for SPIP core (`spip5-*` for SPIP 5.0-only skills), `plugin-*` for one specific plugin.
-`plugin-escal` was the first of that family; `plugin-ncore` followed.
+Other reference plugins will join the `plugin-*` family.
 
 - `spip-plugins`: SPIP plugin development (`paquet.xml`, pipelines, SQL API, plugin architecture)
 - `spip-squelettes`: SPIP template work (BOUCLE, `#BALISE`, criteres, filtres, `<INCLURE>`)
