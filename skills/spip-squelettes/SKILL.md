@@ -137,7 +137,8 @@ Details: `spip-migration-5` (`references/squelettes.md`).
 - All native loop types, recursive loops → `references/boucles.md`
 - Full critères + balises catalog → `references/balises.md` and `references/criteres.md`
 - Filter signatures with examples → `references/filtres.md`
-- INCLURE composition, file resolution, AJAX partial reload → `references/inclure-ajax.md`
+- INCLURE composition, static `#INCLURE` vs dynamic `<INCLURE>` (cache, cost), file resolution, AJAX partial reload →
+  `references/inclure-ajax.md`
 - #ENV, #SET/#GET, #SESSION_SET/#SESSION → `references/variables.md`
 - Modèles (`#MODELE`, raccourcis éditoriaux, `modeles/`) → `references/modeles.md`
 - Native formulaires, #CACHE, 404, page variants → `references/avance.md`
