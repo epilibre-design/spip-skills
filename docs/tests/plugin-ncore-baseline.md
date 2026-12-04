@@ -1,14 +1,22 @@
 # plugin-ncore Skill — Baseline Test (RED)
 
 Date: 2026-12-04
-Score: 10/30 expectations (Q1–Q5: 10/25, run 2026-12-04; Q6: 0/5, added after the PR review and run the same day)
+Score: 10/30 expectations (six prompts; Q1–Q5 run first, Q6 added after the first review of PR #44, Q2 re-run after
+the second review)
 
-Answers given from training knowledge only: five fresh agents, no tool allowed (no file read, no command, no web, no
-skill), the N-Core source not readable. The prompts are the five in `evals/plugin-ncore/evals.json`. Each eval encodes
-a failure met while running N-Core 1.2.0 (+ `eb323fe`) in the spip-blocs-lab trial `experiences/n-core-ollie`, or a
-fact read in the N-Core source on 2026-12-04. Two expectations (Q2 #5, Q5 #7) were added after the run, prompted by
-the answers; the answers are scored against them too. Q2 #5 first stated the opposite of the truth (see Q2) and was
-rewritten after a run.
+Answers given from training knowledge only: one fresh agent per prompt, no tool allowed (no file read, no command, no
+web, no skill), the N-Core source not readable. The prompts are the six in `evals/plugin-ncore/evals.json`. Each eval
+encodes a failure met while running N-Core in the spip-blocs-lab trial `experiences/n-core-ollie`, or a fact read in
+the N-Core source on 2026-12-04 (`plugin-ncore-verifications.md`).
+
+Expectations written or rewritten after seeing answers, and scored against them:
+
+- Q2 #5 (added after the run; first stated the opposite of the truth, rewritten after a run);
+- Q5 #7 (added after the run; reworded after the second review to require an override that works with a string
+  identifier — the baseline answer named no `conteneur_compiler` defect, so its score is unchanged);
+- Q2: prompt and #4 reworded after the second review (on 1.2.0 the symptom is logged in `spip.log`), then the
+  prompt re-run;
+- Q6: added after the first review.
 
 | # | Question | Score | Self-assessed |
 |---|---|---|---|
@@ -37,14 +45,21 @@ option. Nothing on duplicate/delete losing the children.
 
 ## Q2 — Empty noisettes after loading a type — 0/5
 
+First run, prompt « sans aucune erreur ni log »:
+
 > « Si votre YAML ne contient pas de clé `contexte`, la normalisation […] la remplace par une valeur par défaut. De
 > mémoire, cette valeur est `['aucun']` ou un tableau vide, et dans les deux cas rien n'est transmis. »
 
 Wrong, and it misled the first version of the skill: a source read stopped at the normalisation to `[]` and agreed
 with the agent. `type_noisette_charger()` then replaces an empty `contexte` by `['env']`, as the YAML template says;
 a run on 2026-12-04 (three types without `contexte`, with `'env'`, with `['id_article']`) showed all three receiving
-`id_article`. Expectation #5 now checks that the answer does **not** blame a missing `contexte`. The stale type caches were reduced to « Videz le cache SPIP (`var/cache`) »
-(a SPIP 5 path); no `type_noisette_decacher()`, no `contextes` cache.
+`id_article`. Expectation #5 checks that the answer does **not** blame a missing `contexte`. The stale type caches
+were reduced to « Videz le cache SPIP (`var/cache`) » (a SPIP 5 path); no `type_noisette_decacher()`, no
+`contextes` cache.
+
+Re-run with the prompt « sans erreur à l'écran » (the run of 2026-12-04 showed the `TypeError` logged on 1.2.0):
+the same diagnosis, « Clé absente ou vide : les seuls paramètres de la noisette sont transmis », a fix by adding
+`contexte` to the YAML and `type_noisette_charger('monplug', true)`, nothing on the type caches. 0/5 again.
 
 ## Q3 — `noisette_encapsuler()` undefined on reload — 3/4
 

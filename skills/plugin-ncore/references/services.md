@@ -64,7 +64,8 @@ own storage for any service you leave out, and would then read one store and wri
 | `noisette_ranger($plugin, array $description, int $rang_destination): bool` | Moves a noisette within its container. |
 | `noisette_changer_conteneur($plugin, array $description, string $id_conteneur, int $rang, int $profondeur): array` | The description in its new container. |
 | `noisette_destocker($plugin, array $description): bool` | Deletes one noisette. |
-| `conteneur_destocker($plugin, $conteneur): bool` | Empties a container. |
+| `conteneur_destocker($plugin, $conteneur): bool` | Empties a container: an array, a string identifier, or the description of a container noisette (N-Core recurses into nested containers before calling it). |
+| `noisette_verifier_identifiant($plugin, $id_noisette)` | The identifier in your type (e.g. `(int)` for an SQL key). Searched without `$stockage`, like the configuration services. |
 | `type_noisette_stocker($plugin, array $types_noisette, bool $recharger): bool` | Stores the loaded types (`$types_noisette` holds `a_ajouter`, `a_changer`, `a_effacer`). |
 | `type_noisette_decrire($plugin, string $type_noisette): array` | One type's description. |
 | `type_noisette_lister($plugin, string $information): array` | All types, or only the field `$information`, keyed by type. |

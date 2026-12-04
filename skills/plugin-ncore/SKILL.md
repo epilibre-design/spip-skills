@@ -72,12 +72,10 @@ type_noisette_charger('monplug');      // second arg true: force, ignoring the m
 type_noisette_decacher('monplug');     // ajax, inclusions, contextes caches
 ```
 
-`type_noisette_charger()` leaves those caches as they are, which breaks a new type in two ways:
-
-- a page rendered **before** the type was loaded wrote it into the contexts cache with an empty context: its
-  noisettes get no `id_article`… and render empty, silently (*run*);
-- a type **absent** from an existing cache makes `type_noisette_ajaxifier()` return `null` from a `bool` function:
-  a `TypeError` in 1.2.0.
+`type_noisette_charger()` leaves those caches as they are: a type added after a page was rendered is missing from
+them. On 1.2.0 its noisettes render nothing, HTTP 200, and `spip.log` records `array_flip(): Argument #1 ($array) must
+be of type array, false given` (`noisette_contextualiser()`); with the fix proposed upstream (patch 0005), they
+render with an empty context, silently — no `id_article` (*run* both). `type_noisette_decacher()` fixes both.
 
 ## API — `inc/ncore_noisette.php`, `inc/ncore_conteneur.php`
 
@@ -105,15 +103,10 @@ include_spip('inc/invalideur'); suivre_invalideur('monplug');  // after every wr
 ```
 
 `conteneur_compiler` loops on the container's noisettes and calls `#NOISETTE_COMPILER` for each. **The 1.2.0 file
-renders nothing**, for three reasons:
-
-- the string `id_conteneur` (Vocabulary traps);
-- `#ENV{noisettes}` read after `#SET{noisettes}`;
-- a static cache in `noisette_repertorier()` that gives every container of a hit the first one's list.
-
-Override it at the root of your plugin (it then serves the whole site) with a version that reads the storage directly:
-`ncore_noisette_lister()` takes the string identifier and has no static cache. Two containers on one page render each
-their own noisettes, on 1.2.0 and on a patched N-Core (*run*):
+renders nothing** (three defects, `references/defauts-1.2.0.md`). Override it at the root of your plugin (it then
+serves the whole site) with a version that reads the storage directly: `ncore_noisette_lister()` takes the string
+identifier and has no static cache. With it, on 1.2.0, two containers on one page, a grid per article, paginated grids
+and container noisettes all render (*run*):
 
 ```html
 #SET{noisettes, #ENV{id_conteneur}|monplug_noisettes_conteneur{#ENV{plugin}, #ENV{stockage, ''}}}
@@ -130,8 +123,8 @@ function monplug_noisettes_conteneur($id_conteneur, string $plugin, ?string $sto
 }
 ```
 
-Before the first display, also read `references/defauts-1.2.0.md`: container noisettes, the second display of a
-page, and the autorisation fail on 1.2.0 too.
+Before the first display, also read `references/defauts-1.2.0.md`: on 1.2.0, container noisettes, the second
+display of a page and the autorisation fail too.
 
 ## One sub-tree per item of a loop (query grid)
 

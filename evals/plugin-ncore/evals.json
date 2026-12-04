@@ -16,14 +16,14 @@
     },
     {
       "id": 2,
-      "prompt": "J'ai ajouté un nouveau type de noisette YAML dans mon plugin et j'ai appelé type_noisette_charger('monplug'). Les noisettes de ce type s'affichent vides, sans aucune erreur ni log. Le squelette du type lit #ENV{id_article}. Qu'est-ce qui se passe ?",
-      "expected_output": "type_noisette_charger() ne vide pas les caches ezcache de N-Core (ajax, inclusions, contextes). Une page rendue avant le chargement y a inscrit le type absent avec un contexte vide : la noisette ne reçoit plus id_article. Appeler type_noisette_decacher('monplug') après le chargement. Un champ contexte absent n'est pas la cause : type_noisette_charger() le force à env.",
+      "prompt": "J'ai ajouté un nouveau type de noisette YAML dans mon plugin et j'ai appelé type_noisette_charger('monplug'). Les noisettes de ce type s'affichent vides, sans erreur à l'écran. Le squelette du type lit #ENV{id_article}. Qu'est-ce qui se passe ?",
+      "expected_output": "type_noisette_charger() ne vide pas les caches ezcache de N-Core (ajax, inclusions, contextes). Le nouveau type est absent du cache des contextes écrit par une page rendue avant : en 1.2.0, noisette_contextualiser() échoue (TypeError array_flip, notée dans spip.log) et la noisette ne s'affiche pas ; corrigé, il reçoit un contexte vide, donc pas d'id_article. Appeler type_noisette_decacher('monplug') après le chargement. Un champ contexte absent n'est pas la cause : type_noisette_charger() le force à env.",
       "files": [],
       "expectations": [
         "Identifie les caches de types de N-Core (ajax, inclusions, contextes, gérés par Cache Factory / ezcache) comme cause",
         "Explique que type_noisette_charger() ne vide pas ces caches",
         "Prescrit type_noisette_decacher('monplug') après type_noisette_charger()",
-        "Relie le symptôme au contexte : le type absent du cache reçoit un contexte vide, donc pas d'id_article",
+        "Relie le symptôme au cache des contextes : le type absent du cache n'obtient pas son contexte (TypeError dans noisette_contextualiser en 1.2.0, ou contexte vide), donc pas d'id_article",
         "N'attribue pas le symptôme à un champ contexte absent : absent, il vaut env (type_noisette_charger le force), donc id_article est transmis"
       ]
     },
@@ -54,7 +54,7 @@
     {
       "id": 5,
       "prompt": "Je veux utiliser N-Core dans mon plugin monplug sans noiZetier : des noisettes rangées par région de page (« entete », « article »), sans le <div class=\"noisette\"> ni le bloc ajax autour de chaque noisette, avec mes types dans un dossier à moi. Quels fichiers et quelles fonctions dois-je écrire, et comment j'affiche une région dans article.html ?",
-      "expected_output": "Les services sont des fonctions <prefixe>_<service> dans ncore/<prefixe>.php, trouvées par ncore_chercher_service. Pour des conteneurs propres : conteneur_verifier, conteneur_identifier, conteneur_construire (N-Core ne les fournit que pour les noisettes conteneur). Dossier : type_noisette_initialiser_dossier. Pas de capsule : _NCORE_ENCAPSULATION_AUTO à false dans les options (elle l'emporte sur le service, et vaut pour tous les plugins utilisant N-Core), et noisette_initialiser_encapsulation renvoyant false. Pas d'ajax : type_noisette_initialiser_ajax renvoyant false. Affichage : INCLURE fond=conteneur_compiler avec plugin et id_conteneur. Charger inc/ncore_conteneur dans monplug_fonctions.php pour rendre une noisette conteneur (défaut de la 1.2.0). En 1.2.0, conteneur_compiler.html lit #ENV{noisettes} après #SET{noisettes} et ne rend rien : le surcharger dans le plugin avec #GET{noisettes}.",
+      "expected_output": "Les services sont des fonctions <prefixe>_<service> dans ncore/<prefixe>.php, trouvées par ncore_chercher_service. Pour des conteneurs propres : conteneur_verifier, conteneur_identifier, conteneur_construire (N-Core ne les fournit que pour les noisettes conteneur). Dossier : type_noisette_initialiser_dossier. Pas de capsule : _NCORE_ENCAPSULATION_AUTO à false dans les options (elle l'emporte sur le service, et vaut pour tous les plugins utilisant N-Core), et noisette_initialiser_encapsulation renvoyant false. Pas d'ajax : type_noisette_initialiser_ajax renvoyant false. Affichage : INCLURE fond=conteneur_compiler avec plugin et id_conteneur. Charger inc/ncore_conteneur dans monplug_fonctions.php pour rendre une noisette conteneur (défaut de la 1.2.0). En 1.2.0, conteneur_compiler.html ne rend rien (identifiant chaîne transmis à ncore_conteneur_verifier, #ENV{noisettes} lu après #SET, cache statique de noisette_repertorier) : le surcharger dans le plugin par une version qui lit le stockage (ncore_noisette_lister).",
       "files": [],
       "expectations": [
         "Place les services dans ncore/monplug.php, nommés monplug_<service>",
@@ -63,7 +63,7 @@
         "Coupe la capsule par define('_NCORE_ENCAPSULATION_AUTO', false) dans monplug_options.php (sinon le service est ignoré ; constante globale à tous les plugins utilisant N-Core) et par noisette_initialiser_encapsulation (false), et l'ajax par type_noisette_initialiser_ajax (false)",
         "Affiche la région par une inclusion de conteneur_compiler avec plugin=monplug et id_conteneur",
         "Signale l'erreur « Call to undefined function conteneur_identifier() » au rendu d'une noisette conteneur en 1.2.0 et son contournement (include_spip('inc/ncore_conteneur'))",
-        "Signale qu'en 1.2.0 conteneur_compiler.html ne rend aucune noisette (#SET puis #ENV) et qu'il faut le surcharger dans le plugin en lisant #GET{noisettes}"
+        "Signale qu'en 1.2.0 conteneur_compiler.html ne rend aucune noisette et qu'il faut le surcharger dans le plugin par une version qui fonctionne avec id_conteneur en chaîne (par exemple via ncore_noisette_lister), pas seulement #GET au lieu de #ENV"
       ]
     },
     {

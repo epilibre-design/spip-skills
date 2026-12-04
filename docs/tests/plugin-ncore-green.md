@@ -1,6 +1,6 @@
 # plugin-ncore Skill — GREEN Verification
 
-Date: 2026-12-04 (second run, after the review of PR #44)
+Date: 2026-12-04 (third run, after the second review of PR #44)
 Score: 30/30 expectations (baseline: 10/30)
 
 Same six prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), six fresh agents allowed to read
@@ -12,22 +12,24 @@ evals, no command, no web.
 | # | Question | Score | Baseline | Source in the skill |
 |---|---|---|---|---|
 | 1 | Per-article children of a « grille » type | 5/5 | 2/5 | *Vocabulary traps*, *One sub-tree per item of a loop*, *Display* |
-| 2 | Empty noisettes after `type_noisette_charger()` | 5/5 | 0/5 | *Noisette type* (the two cache cases), *Vocabulary traps* (`contexte`) |
+| 2 | Empty noisettes after `type_noisette_charger()` | 5/5 | 0/5 | *Noisette type* (type caches), *Vocabulary traps* (`contexte`) |
 | 3 | `noisette_encapsuler()` undefined on reload | 4/4 | 3/4 | *Vocabulary traps* (inclusion), `references/defauts-1.2.0.md`, *Cost* |
 | 4 | Move and parameter change not visible | 4/4 | 2/4 | *Vocabulary traps*, *API* |
 | 5 | Services, folder, no capsule, region display | 7/7 | 3/7 | *Plugin services*, `references/services.md`, *Display*, `references/defauts-1.2.0.md` |
 | 6 | Two regions empty, HTTP 200 | 5/5 | 0/5 | *Vocabulary traps* (string container), *Display* |
 
-Self-assessed SÛRE for Q2, Q3 and Q6, PLAUSIBLE for Q1, Q4 and Q5 (each listing what the skill did not give).
+Self-assessed SÛRE for Q2, Q4 and Q6, PLAUSIBLE for Q1, Q3 and Q5 (each listing what the skill did not give).
 
 ## What the skill corrected
 
-- **Q1:** `conteneur: 'non'` for the grid, with the reason. Also:
+- **Q1:** `conteneur: 'non'` for the grid, with the reason (and the container type forced to `contexte: ['aucun']`).
+  Also:
   - the per-article `<INCLURE{fond=conteneur_compiler…}>` with `#CONTENEUR_IDENTIFIER`, through the override;
   - children declaring `contexte: ['id_article']`;
   - duplicate and delete leaving the children.
-- **Q2:** the empty context left in the contexts cache, `type_noisette_decacher()` after loading, a missing
-  `contexte` ruled out (it means `env`); the agent told the silent case from the `TypeError` one.
+- **Q2:** the type missing from the contexts cache, with both symptoms (`array_flip()` `TypeError` in `spip.log` on
+  1.2.0, empty context with patch 0005), `type_noisette_decacher()` after loading, a missing `contexte` ruled out
+  (it means `env`).
 - **Q3:** the service `monplug_type_noisette_initialiser_inclusion()` returning `false`, and the page cache holding
   the noisettes' HTML.
 - **Q4:** `suivre_invalideur()` after every write, the `<prefixe>_noisettes` meta, merge-then-`serialize()`.
@@ -42,14 +44,22 @@ Self-assessed SÛRE for Q2, Q3 and Q6, PLAUSIBLE for Q1, Q4 and Q5 (each listing
 
 ## Gaps reported by the agents, left open
 
-- Whether ranks start at 0 or 1 (Q1).
 - Where to call `type_noisette_charger()` in a plugin (`administrations`, Q1, Q3, Q5): general SPIP practice.
-- The signature of `autoriser_noisette_editer()` (Q1): SPIP's usual `autoriser_*` signature.
-- The markup of N-Core's capsule (Q5).
+- The `paquet.xml` declaration and the signature of `autoriser_noisette_editer()` (Q1, Q5): SPIP conventions.
+- Return values of `noisette_deplacer()`, `noisette_dupliquer()`, `noisette_lire()` on an empty noisette (Q1, Q4).
+- Whether a later N-Core release fixes the defects (all): checked against upstream by the reader.
+
+Q1 wrote an editor helper that calls `noisette_repertorier()` on two grids in one hit, which the skill warns
+against; not covered by an expectation.
 
 ## History
 
 The first GREEN run (same date, five prompts, 25/25) used a skill whose display examples and `conteneur_compiler`
 override passed the container as a string. The review of PR #44 showed, by reading and then by a run
 (`plugin-ncore-verifications.md`), that they render nothing on 1.2.0: the agents had reproduced them without
-noticing. The skill was corrected, Q6 added, and all six prompts re-run.
+noticing. The skill was corrected, Q6 added, and all six prompts re-run (30/30).
+
+The second review found that the trial's runs had used the fixes 0001–0005, that the grid workaround had not run
+with the override, and that the type-cache symptom on 1.2.0 was assumed. Both were run on 1.2.0
+(`plugin-ncore-verifications.md`, B and C): the grid passes with the override; a new type logs an `array_flip()`
+`TypeError` on 1.2.0. The skill, eval 2 and eval 5 #7 were corrected, and all six prompts re-run: 30/30.
