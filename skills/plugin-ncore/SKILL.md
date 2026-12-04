@@ -92,8 +92,8 @@ noisette_repertorier('monplug', ['squelette' => 'article']);   // 1.2.0: array o
 include_spip('inc/invalideur'); suivre_invalideur('monplug');  // after every write
 ```
 
-- `noisette_parametrer()` stores only the editable fields (`parametres`, `encapsulation`, `css`, `css_saisies`;
-  pipeline `noisette_initialiser_parametrage`), each **as is**: merge the current parameters, `serialize()`. Any
+- `noisette_parametrer()` stores only the editable fields (`parametres`, `css`, `css_saisies`, plus `encapsulation`
+  for a noisette that is not a container; pipeline `noisette_initialiser_parametrage`), each **as is**: merge the current parameters, `serialize()`. Any
   other field is dropped and the call still returns `true`: `rang_noisette` changes with `noisette_deplacer()` (*run*).
 - Read the current parameters with `ncore_noisette_decrire()`, not `noisette_lire()`: its static cache keeps the
   first read of the hit, so a second merge in the same hit erases the first change (*run*).

@@ -101,7 +101,7 @@ Noisettes removed with `conteneur_vider()`; the trial's plugin reinstalled.
 | Encapsulation service default `true`; `_NCORE_ENCAPSULATION_AUTO` | `ncore/ncore.php:1021`; `ncore_fonctions.php:10-16, 335` |
 | Container type forced to `contexte: ['aucun']`, `ajax: 'non'` | `inc/ncore_type_noisette.php:144-153` |
 | `noisette_deplacer()` signature | `inc/ncore_noisette.php:440` |
-| `noisette_parametrer()` keeps only the editable fields, stores them as given | `inc/ncore_noisette.php:188-193`; `ncore/ncore.php:717-731` |
+| `noisette_parametrer()` keeps only the editable fields (no `encapsulation` for a container noisette), stores them as given | `inc/ncore_noisette.php:188-193`; `ncore/ncore.php:717-731` |
 | `noisette_lire()` static caches | `inc/ncore_noisette.php:337-338, 357-361` |
 | Children copied / deleted only for `est_conteneur === 'oui'` | `inc/ncore_noisette.php:263-266, 676` |
 | Invalidation only in the form | `formulaires/editer_noisette.php:361` |

@@ -1,9 +1,13 @@
 # plugin-ncore Skill — GREEN Verification
 
-Date: 2026-12-04 (third run, after the second review of PR #44)
-Score: 35/35 expectations (baseline: 14/35)
+Date: 2026-12-04
+Score: 35/35 expectations, cumulative (baseline: 13/35):
 
-Same six prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), six fresh agents allowed to read
+- Q1–Q3, Q5, Q6: third run, after the second review of PR #44 (30/30 on the six prompts then);
+- Q4: re-run after the third review, whose fix changed its *API* section;
+- Q7: added after the third review, re-run after the fourth (`encapsulation` not editable on a container noisette).
+
+Seven prompts from [plugin-ncore-baseline.md](plugin-ncore-baseline.md), one fresh agent each, allowed to read
 `skills/plugin-ncore/` (`SKILL.md` and `references/`) and nothing else: no N-Core or SPIP source, no `docs/tests`, no
 evals, no command, no web.
 
@@ -17,7 +21,7 @@ evals, no command, no web.
 | 4 | Move and parameter change not visible | 4/4 | 2/4 | *Vocabulary traps*, *API* |
 | 5 | Services, folder, no capsule, region display | 7/7 | 3/7 | *Plugin services*, `references/services.md`, *Display*, `references/defauts-1.2.0.md` |
 | 6 | Two regions empty, HTTP 200 | 5/5 | 0/5 | *Vocabulary traps* (string container), *Display* |
-| 7 | Parameters lost, rank ignored, listing all containers | 5/5 | 4/5 | *API*, `references/services.md` (storage) |
+| 7 | Parameters lost, rank ignored, listing all containers | 5/5 | 3/5 | *API*, `references/services.md` (storage) |
 
 Self-assessed SÛRE for Q2, Q4, Q6 and Q7, PLAUSIBLE for Q1, Q3 and Q5 (each listing what the skill did not give).
 
@@ -43,7 +47,7 @@ Self-assessed SÛRE for Q2, Q4, Q6 and Q7, PLAUSIBLE for Q1, Q3 and Q5 (each lis
 - **Q6:** the `TypeError` on the string identifier, caught by SPIP and logged, HTTP 200; `#SET`/`#ENV`; the static
   cache of `noisette_repertorier()`; the override through `ncore_noisette_lister()`.
 - **Q7:** the two-level `[id_conteneur][rang_noisette]` result for all containers, `$information` ignored, in its
-  `noisette_lister()` sketch; reading through `ncore_noisette_decrire()`; `css_saisies` among the editable fields.
+  `noisette_lister()` sketch; reading through `ncore_noisette_decrire()`; `css_saisies` among the editable fields, `encapsulation` only for a noisette that is not a container.
 
 ## Gaps reported by the agents, left open
 
@@ -73,3 +77,8 @@ all containers returns two levels with `$cle = 'rang_noisette'`. All three were 
 (`plugin-ncore-verifications.md`, D), the skill and `references/services.md` corrected, Q7 added (baseline 4/5, the
 storage contract failed) and run with the skill (5/5). Q4, whose *API* section changed, was re-run: 4/4. Q1–Q3, Q5
 and Q6 were not re-run: the sections they use did not change.
+
+A fourth review (Codex) found that `encapsulation` is not editable on a container noisette
+(`ncore/ncore.php:717-719`, read in the source). The skill, the Q7 expected output and Q7 #3 were corrected; the
+baseline Q7 answer, which listed `encapsulation` for every noisette, was rescored 3/5; Q7 was re-run with the skill:
+5/5.
