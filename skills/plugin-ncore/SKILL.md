@@ -27,7 +27,7 @@ say the plugin needs a release whose `compatibilite` reaches 5.x.
 |---|---|
 | "A container type's squelette loops and renders its children per item" | For a container noisette, `#NOISETTE_COMPILER` renders the children **once**, with the page environment, through `conteneur_compiler`, then puts them in place of `<!--noisettes-->` in the type's squelette (`noisette_encapsuler()`). Nothing from a loop reaches the children. *run* |
 | "Inclusion is static by default" (`type_noisette.schema.json` says so) | **Dynamic**: a type with `inclusion: 'defaut'` (or no key) follows `ncore_type_noisette_initialiser_inclusion()`, which returns `true` unless the plugin provides the service. |
-| "Without `contexte`, the noisette gets `env`" (the YAML template says so) | It gets **nothing** from the page: `type_noisette_charger()` stores `[]`, and `noisette_contextualiser()` passes only the variables listed (none). Declare `contexte: 'env'`, `'aucun'` or a list such as `['id_article']`. (source) |
+| "Without `contexte`, the noisette gets nothing" | It gets the whole environment: `type_noisette_charger()` turns an empty `contexte` into `['env']` (`inc/ncore_type_noisette.php`) *run*. A **container** type is forced to `contexte: ['aucun']` and `ajax: 'non'` whatever its YAML says. A list such as `['id_article']` passes only those variables, which keeps the noisette's cache key small. |
 | "Types are stored in the database" | Type descriptions and signatures are ezcache files under `tmp/cache/ncore/<prefixe>/` (`ezcache/ncore.php`). Noisettes are in the meta `<prefixe>_noisettes`, `[id_conteneur][rang] => description`. |
 | "The service decides the capsule" | `_NCORE_ENCAPSULATION_AUTO` (`true` by default, `ncore_fonctions.php`) forces a capsule on every non-container noisette, whatever the service returns. It is a global constant: setting it affects every plugin using N-Core on the site. |
 | `noisette_deplacer($plugin, $id, $rang)` | `noisette_deplacer($plugin, $noisette, $conteneur_destination, $rang_destination, $stockage = '')` |
@@ -72,7 +72,7 @@ function monplug_conteneur_construire(string $plugin, string $id_conteneur): arr
 ```yaml
 nom: 'Titre de l’article'
 conteneur: 'non'          # 'oui' only for a group whose children are rendered as-is (see above)
-contexte: ['id_article']  # declare it: absent means nothing from the page
+contexte: ['id_article']  # 'env' if absent; a list passes only these variables
 ajax: 'non'               # 'defaut' | 'oui' | 'non'
 inclusion: 'statique'     # 'defaut' | 'statique' | 'dynamique'
 parametres:               # Saisies

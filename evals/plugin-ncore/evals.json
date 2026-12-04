@@ -17,14 +17,14 @@
     {
       "id": 2,
       "prompt": "J'ai ajouté un nouveau type de noisette YAML dans mon plugin et j'ai appelé type_noisette_charger('monplug'). Les noisettes de ce type s'affichent vides, sans aucune erreur ni log. Le squelette du type lit #ENV{id_article}. Qu'est-ce qui se passe ?",
-      "expected_output": "type_noisette_charger() ne vide pas les caches ezcache de N-Core (ajax, inclusions, contextes). Une page rendue avant le chargement y a inscrit le type absent avec un contexte vide : la noisette ne reçoit plus id_article. Appeler type_noisette_decacher('monplug') après le chargement. Autre cause à vérifier : un type sans champ contexte ne reçoit aucune variable de la page (type_noisette_charger le normalise en tableau vide, que noisette_contextualiser lit comme une liste vide), contrairement au modèle YAML qui annonce env : déclarer contexte: ['id_article'] ou 'env'.",
+      "expected_output": "type_noisette_charger() ne vide pas les caches ezcache de N-Core (ajax, inclusions, contextes). Une page rendue avant le chargement y a inscrit le type absent avec un contexte vide : la noisette ne reçoit plus id_article. Appeler type_noisette_decacher('monplug') après le chargement. Un champ contexte absent n'est pas la cause : type_noisette_charger() le force à env.",
       "files": [],
       "expectations": [
         "Identifie les caches de types de N-Core (ajax, inclusions, contextes, gérés par Cache Factory / ezcache) comme cause",
         "Explique que type_noisette_charger() ne vide pas ces caches",
         "Prescrit type_noisette_decacher('monplug') après type_noisette_charger()",
         "Relie le symptôme au contexte : le type absent du cache reçoit un contexte vide, donc pas d'id_article",
-        "Vérifie le champ contexte du YAML : absent, il ne transmet aucune variable de la page (malgré le modèle qui annonce env) ; déclarer contexte: ['id_article'] ou 'env'"
+        "N'attribue pas le symptôme à un champ contexte absent : absent, il vaut env (type_noisette_charger le force), donc id_article est transmis"
       ]
     },
     {

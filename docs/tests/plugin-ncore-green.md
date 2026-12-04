@@ -1,7 +1,7 @@
 # plugin-ncore Skill — GREEN Verification
 
 Date: 2026-12-04
-Score: 25/25 expectations (baseline: 11/25)
+Score: 25/25 expectations (baseline: 10/25)
 
 Same five prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), five fresh agents allowed to read
 `skills/plugin-ncore/SKILL.md` and nothing else (no N-Core or SPIP source, no command, no web).
@@ -11,7 +11,7 @@ Same five prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), five 
 | # | Question | Score | Baseline | Source in the skill |
 |---|---|---|---|---|
 | 1 | Per-article children of a « grille » type | 5/5 | 2/5 | *Vocabulary traps*, *One sub-tree per item of a loop* |
-| 2 | Empty noisettes after `type_noisette_charger()` | 5/5 | 1/5 | *Vocabulary traps* (`contexte`), *Noisette type* (`type_noisette_decacher`) |
+| 2 | Empty noisettes after `type_noisette_charger()` | 5/5 | 0/5 | *Noisette type* (`type_noisette_decacher`), *Vocabulary traps* (`contexte`) |
 | 3 | `noisette_encapsuler()` undefined on reload | 4/4 | 3/4 | *Vocabulary traps* (inclusion), *1.2.0 defects* |
 | 4 | Move and parameter change not visible | 4/4 | 2/4 | *Vocabulary traps*, *API* |
 | 5 | Services, folder, no capsule, region display | 7/7 | 3/7 | *Plugin services*, *Display*, *1.2.0 defects* |
@@ -25,7 +25,9 @@ Self-assessed SÛRE for Q2–Q4, PLAUSIBLE for Q1 and Q5 (each listing what the 
   - children declaring `contexte: ['id_article']` ;
   - the five-argument `noisette_deplacer()` ;
   - duplicate and delete leaving the children.
-- **Q2:** both causes, the absent `contexte` first, then `type_noisette_decacher()`.
+- **Q2:** `type_noisette_decacher()` after loading, `id_article` passed to `conteneur_compiler`, and a missing
+  `contexte` ruled out (it means `env`). The first run of Q2 followed a wrong row of the skill (« absent `contexte`
+  passes nothing »), disproved by a run the same day; the row was corrected and Q2 re-run with the corrected skill.
 - **Q3:** the service `monplug_type_noisette_initialiser_inclusion()` returning `false` replaced the guessed
   « configuration ».
 - **Q4:** the `<prefixe>_noisettes` meta, and merge-then-`serialize()` for `noisette_parametrer()`.
