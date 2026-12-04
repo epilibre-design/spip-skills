@@ -1,7 +1,7 @@
 # plugin-ncore Skill — GREEN Verification
 
 Date: 2026-12-04 (third run, after the second review of PR #44)
-Score: 30/30 expectations (baseline: 10/30)
+Score: 35/35 expectations (baseline: 14/35)
 
 Same six prompts as [plugin-ncore-baseline.md](plugin-ncore-baseline.md), six fresh agents allowed to read
 `skills/plugin-ncore/` (`SKILL.md` and `references/`) and nothing else: no N-Core or SPIP source, no `docs/tests`, no
@@ -17,8 +17,9 @@ evals, no command, no web.
 | 4 | Move and parameter change not visible | 4/4 | 2/4 | *Vocabulary traps*, *API* |
 | 5 | Services, folder, no capsule, region display | 7/7 | 3/7 | *Plugin services*, `references/services.md`, *Display*, `references/defauts-1.2.0.md` |
 | 6 | Two regions empty, HTTP 200 | 5/5 | 0/5 | *Vocabulary traps* (string container), *Display* |
+| 7 | Parameters lost, rank ignored, listing all containers | 5/5 | 4/5 | *API*, `references/services.md` (storage) |
 
-Self-assessed SÛRE for Q2, Q4 and Q6, PLAUSIBLE for Q1, Q3 and Q5 (each listing what the skill did not give).
+Self-assessed SÛRE for Q2, Q4, Q6 and Q7, PLAUSIBLE for Q1, Q3 and Q5 (each listing what the skill did not give).
 
 ## What the skill corrected
 
@@ -41,6 +42,8 @@ Self-assessed SÛRE for Q2, Q4 and Q6, PLAUSIBLE for Q1, Q3 and Q5 (each listing
   - no storage service needed.
 - **Q6:** the `TypeError` on the string identifier, caught by SPIP and logged, HTTP 200; `#SET`/`#ENV`; the static
   cache of `noisette_repertorier()`; the override through `ncore_noisette_lister()`.
+- **Q7:** the two-level `[id_conteneur][rang_noisette]` result for all containers, `$information` ignored, in its
+  `noisette_lister()` sketch; reading through `ncore_noisette_decrire()`; `css_saisies` among the editable fields.
 
 ## Gaps reported by the agents, left open
 
@@ -63,3 +66,10 @@ The second review found that the trial's runs had used the fixes 0001–0005, th
 with the override, and that the type-cache symptom on 1.2.0 was assumed. Both were run on 1.2.0
 (`plugin-ncore-verifications.md`, B and C): the grid passes with the override; a new type logs an `array_flip()`
 `TypeError` on 1.2.0. The skill, eval 2 and eval 5 #7 were corrected, and all six prompts re-run: 30/30.
+
+A third review (Codex) found three gaps: a second merge in one hit through `noisette_lire()` loses the first change
+(static cache); `noisette_parametrer()` drops any non-editable field and still returns `true`; `noisette_lister` for
+all containers returns two levels with `$cle = 'rang_noisette'`. All three were run on both builds
+(`plugin-ncore-verifications.md`, D), the skill and `references/services.md` corrected, Q7 added (baseline 4/5, the
+storage contract failed) and run with the skill (5/5). Q4, whose *API* section changed, was re-run: 4/4. Q1–Q3, Q5
+and Q6 were not re-run: the sections they use did not change.

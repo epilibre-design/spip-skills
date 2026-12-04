@@ -60,7 +60,7 @@ own storage for any service you leave out, and would then read one store and wri
 |---|---|
 | `noisette_stocker($plugin, array $description)` | The new id (no `id_noisette` in `$description`: add) or the same id (update); `''` on error. |
 | `noisette_decrire($plugin, $noisette)` | The description; `$noisette` is an id or `['id_conteneur' => …, 'rang_noisette' => …]`. |
-| `noisette_lister($plugin, $conteneur, string $information, string $cle)` | The noisettes of a container (array **or** string identifier) or of all containers, keyed by `$cle` (`rang_noisette` or `id_noisette`); only the field `$information` when given. |
+| `noisette_lister($plugin, $conteneur, string $information, string $cle)` | One container (array **or** string identifier): its noisettes keyed by `$cle` (`rang_noisette` or `id_noisette`), only the field `$information` when given. All containers (`$conteneur` empty): with `$cle = 'rang_noisette'`, **two levels** `[id_conteneur][rang_noisette] => description`, `$information` ignored (ranks repeat across containers); with `id_noisette`, one level keyed by id (*run*). |
 | `noisette_ranger($plugin, array $description, int $rang_destination): bool` | Moves a noisette within its container. |
 | `noisette_changer_conteneur($plugin, array $description, string $id_conteneur, int $rang, int $profondeur): array` | The description in its new container. |
 | `noisette_destocker($plugin, array $description): bool` | Deletes one noisette. |

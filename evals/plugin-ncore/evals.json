@@ -78,6 +78,19 @@
         "Signale le cache statique de noisette_repertorier(), non indexé par conteneur : deux régions d'une même page reçoivent la liste de la première",
         "Propose une surcharge de conteneur_compiler.html dans le plugin qui fonctionne avec l'identifiant chaîne et pour deux conteneurs d'une même page (par exemple via ncore_noisette_lister), et pas seulement #GET au lieu de #ENV ou un tableau"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Mon plugin monplug utilise N-Core 1.2.0 avec un stockage SQL propre (services ncore/monplug.php). Dans une même action d'édition, je change la classe d'une noisette puis son titre : pour chacun je lis les paramètres avec noisette_lire(), je fusionne et j'appelle noisette_parametrer(). Le titre est enregistré mais la classe est perdue. J'ai aussi essayé noisette_parametrer('monplug', $id, ['rang_noisette' => 1]) : l'appel renvoie true mais le rang ne bouge pas. Enfin, que doit renvoyer mon service monplug_noisette_lister() quand $conteneur est vide ?",
+      "expected_output": "noisette_lire() garde dans un cache statique la première lecture du hit, que noisette_parametrer() ne vide pas : la seconde fusion repart des anciens paramètres et efface la première modification. Lire les paramètres courants avec ncore_noisette_decrire(), désérialiser, fusionner, sérialiser. noisette_parametrer() ne garde que les champs éditables (parametres, encapsulation, css, css_saisies, extensibles par le pipeline noisette_initialiser_parametrage) et ignore les autres en renvoyant true : le rang se change avec noisette_deplacer(). Pour tous les conteneurs, noisette_lister renvoie avec $cle = 'rang_noisette' un tableau à deux niveaux [id_conteneur][rang_noisette] => description ($information ignorée), avec 'id_noisette' un seul niveau indexé par identifiant.",
+      "files": [],
+      "expectations": [
+        "Explique la perte de la classe par le cache statique de noisette_lire(), que noisette_parametrer() ne vide pas dans le même hit",
+        "Lit les paramètres courants avec ncore_noisette_decrire() (ou directement dans le stockage) avant de fusionner et de sérialiser",
+        "Explique que noisette_parametrer() ne garde que les champs éditables (parametres, encapsulation, css, css_saisies) et ignore rang_noisette tout en renvoyant true",
+        "Change le rang avec noisette_deplacer()",
+        "Pour $conteneur vide avec $cle = 'rang_noisette', décrit un tableau à deux niveaux [id_conteneur][rang_noisette] (et non un seul niveau indexé par rang, où les rangs des conteneurs s'écraseraient)"
+      ]
     }
   ]
 }

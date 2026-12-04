@@ -82,16 +82,21 @@ render with an empty context, silently — no `id_article` (*run* both). `type_n
 ```php
 include_spip('inc/ncore_noisette');
 $id = noisette_ajouter('monplug', 'titre', ['squelette' => 'article'], $rang = 0);   // array or string identifier
-noisette_parametrer('monplug', $id, ['parametres' => serialize($tous_les_parametres)]);
+$actuels = unserialize(ncore_noisette_decrire('monplug', $id)['parametres']) ?: [];   // include_spip('ncore/ncore')
+noisette_parametrer('monplug', $id, ['parametres' => serialize(array_merge($actuels, $nouveaux))]);
 noisette_deplacer('monplug', $id, ['squelette' => 'entete'], 1);
 noisette_dupliquer('monplug', $id, $conteneur, $rang = 0, $parametrage = null);
 noisette_supprimer('monplug', $id);
-noisette_lire('monplug', $id, 'parametres');            // unserialized array
+noisette_lire('monplug', $id, 'parametres');            // unserialized array, static cache: for display only
 noisette_repertorier('monplug', ['squelette' => 'article']);   // 1.2.0: array only, one container per hit
 include_spip('inc/invalideur'); suivre_invalideur('monplug');  // after every write
 ```
 
-- `noisette_parametrer()` stores each given field **as is**: read the current parameters, merge, `serialize()`.
+- `noisette_parametrer()` stores only the editable fields (`parametres`, `encapsulation`, `css`, `css_saisies`;
+  pipeline `noisette_initialiser_parametrage`), each **as is**: merge the current parameters, `serialize()`. Any
+  other field is dropped and the call still returns `true`: `rang_noisette` changes with `noisette_deplacer()` (*run*).
+- Read the current parameters with `ncore_noisette_decrire()`, not `noisette_lire()`: its static cache keeps the
+  first read of the hit, so a second merge in the same hit erases the first change (*run*).
 - The children of a container noisette live in the container `<type>|noisette|<id_noisette>`
   (`#CONTENEUR_IDENTIFIER{monplug, #ARRAY{type_noisette, <type>, id_noisette, <id>}}`).
 - `noisette_dupliquer()` and `noisette_supprimer()` copy or delete children **only** if the type is `conteneur: 'oui'`.

@@ -24,6 +24,7 @@ N-Core builds:
 | `conteneur_compiler` with a string container, three versions, two containers (A) | 1.2.0 and 1.2.0 + 0001–0005 | 2026-12-04 |
 | The override on the trial's recipes: grid per article, pagination `debut_<id_noisette>`, two grids, header with container noisettes (B) | 1.2.0 and 1.2.0 + 0001–0005 | 2026-12-04 |
 | New type, caches not emptied (C) | 1.2.0 and 1.2.0 + 0001–0005 | 2026-12-04 |
+| `noisette_parametrer()` and `ncore_noisette_lister()` for all containers (D) | 1.2.0 and 1.2.0 + 0001–0005 | 2026-12-04 |
 
 ### A. `conteneur_compiler` and two containers on one page
 
@@ -76,6 +77,21 @@ added, page with `id_article=1` rendered; then `type_noisette_decacher()` and re
 
 Noisettes and test files removed after each run; the trial's plugin and fork reinstalled.
 
+### D. `noisette_parametrer()` and listing all containers
+
+One PHP hit (`spip php:eval`), noisettes of the trial's first type in containers `zz_a` and `zz_b`. Same results on
+both builds.
+
+| Call | Result |
+|---|---|
+| Three merges `a`, `b`, `c`, each reading the parameters with `noisette_lire()` | `{a: 1, c: 3}`: `b` lost |
+| Same, reading with `ncore_noisette_decrire()` | `{classes: '', a: 1, b: 2, c: 3}` |
+| `noisette_parametrer($p, $id, ['rang_noisette' => 1])` on a noisette at rank 3 | returns `true`, rank still 3 |
+| `ncore_noisette_lister($p, [], 'id_noisette', 'rang_noisette')` | keyed by container (`article`, `zz_a`, `zz_b`…), each `[rang] => description`: `zz_a` has ranks 1, 2, 3, `zz_b` rank 1 |
+| `ncore_noisette_lister($p, [], 'type_noisette', 'id_noisette')` | one level, `[id_noisette] => type_noisette` (19 entries) |
+
+Noisettes removed with `conteneur_vider()`; the trial's plugin reinstalled.
+
 ## Read in the source only (1.2.0 + `eb323fe`)
 
 | Fact | Source |
@@ -85,7 +101,8 @@ Noisettes and test files removed after each run; the trial's plugin and fork rei
 | Encapsulation service default `true`; `_NCORE_ENCAPSULATION_AUTO` | `ncore/ncore.php:1021`; `ncore_fonctions.php:10-16, 335` |
 | Container type forced to `contexte: ['aucun']`, `ajax: 'non'` | `inc/ncore_type_noisette.php:144-153` |
 | `noisette_deplacer()` signature | `inc/ncore_noisette.php:440` |
-| `noisette_parametrer()` stores fields as given | `inc/ncore_noisette.php:173-193` |
+| `noisette_parametrer()` keeps only the editable fields, stores them as given | `inc/ncore_noisette.php:188-193`; `ncore/ncore.php:717-731` |
+| `noisette_lire()` static caches | `inc/ncore_noisette.php:337-338, 357-361` |
 | Children copied / deleted only for `est_conteneur === 'oui'` | `inc/ncore_noisette.php:263-266, 676` |
 | Invalidation only in the form | `formulaires/editer_noisette.php:361` |
 | `#ENV{noisettes}` after `#SET{noisettes}` | `conteneur_compiler.html:17-18` |

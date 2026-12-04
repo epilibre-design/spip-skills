@@ -1,11 +1,11 @@
 # plugin-ncore Skill — Baseline Test (RED)
 
 Date: 2026-12-04
-Score: 10/30 expectations (six prompts; Q1–Q5 run first, Q6 added after the first review of PR #44, Q2 re-run after
-the second review)
+Score: 14/35 expectations (seven prompts; Q1–Q5 run first, Q6 added after the first review of PR #44, Q2 re-run after
+the second review, Q7 added after the third review)
 
 Answers given from training knowledge only: one fresh agent per prompt, no tool allowed (no file read, no command, no
-web, no skill), the N-Core source not readable. The prompts are the six in `evals/plugin-ncore/evals.json`. Each eval
+web, no skill), the N-Core source not readable. The prompts are the seven in `evals/plugin-ncore/evals.json`. Each eval
 encodes a failure met while running N-Core in the spip-blocs-lab trial `experiences/n-core-ollie`, or a fact read in
 the N-Core source on 2026-12-04 (`plugin-ncore-verifications.md`).
 
@@ -17,6 +17,7 @@ Expectations written or rewritten after seeing answers, and scored against them:
 - Q2: prompt and #4 reworded after the second review (on 1.2.0 the symptom is logged in `spip.log`), then the
   prompt re-run;
 - Q6: added after the first review.
+- Q7: added after the third review (Codex), prompt and expectations written before the run.
 
 | # | Question | Score | Self-assessed |
 |---|---|---|---|
@@ -26,6 +27,7 @@ Expectations written or rewritten after seeing answers, and scored against them:
 | 4 | Move and parameter change not visible | 2/4 | PLAUSIBLE |
 | 5 | Services, folder, no capsule, region display | 3/7 | PLAUSIBLE |
 | 6 | Two regions empty, HTTP 200 | 0/5 | PLAUSIBLE |
+| 7 | Parameters lost, rank ignored, listing all containers | 4/5 | PLAUSIBLE |
 
 ---
 
@@ -98,6 +100,18 @@ name:
 Wrong: `conteneur_compiler.html` documents and reads `id_conteneur`. Proposed `conteneur=#ARRAY{squelette, entete}`,
 which the file ignores, and said the failure leaves no error, where `spip.log` records the `TypeError`. Named a static
 cache only among its doubts. Nothing on `#SET`/`#ENV`, no override.
+
+## Q7 — Parameters lost, rank ignored, listing all containers — 4/5
+
+Found the static cache of `noisette_lire()` (« PLAUSIBLE », not reread), proposed one read and one write, or a direct
+`sql_fetsel()` on the plugin's table; said `noisette_parametrer()` keeps only editable fields and returns `true`
+(listed `paramètres, encapsulation, css`, not `css_saisies`); moved with `noisette_deplacer()`. Failed the storage
+contract:
+
+> « Elle doit renvoyer **toutes les noisettes du plugin**, tous conteneurs confondus, **indexées par `id_noisette`**. »
+
+Wrong: with `$cle = 'rang_noisette'` N-Core's own storage returns `[id_conteneur][rang_noisette]`, two levels; its
+sketch overrides `$cle` to `id_noisette`. The baseline knew most of this prompt: Q7 mostly tests the contract.
 
 ## Patterns to address
 
