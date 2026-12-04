@@ -14,7 +14,7 @@ In this repository, skills are version-controlled in `skills/` and installed to 
 ## Available skills
 
 Skill names are prefixed by scope: `spip-*` for SPIP core (`spip5-*` for SPIP 5.0-only skills), `plugin-*` for one specific plugin.
-`plugin-escal` is the first of that family; other reference plugins will follow.
+Other reference plugins will join the `plugin-*` family.
 
 - `spip-plugins`: SPIP plugin development (`paquet.xml`, pipelines, SQL API, plugin architecture)
 - `spip-squelettes`: SPIP template work (BOUCLE, `#BALISE`, criteres, filtres, `<INCLURE>`)
@@ -28,6 +28,7 @@ Skill names are prefixed by scope: `spip-*` for SPIP core (`spip5-*` for SPIP 5.
 - `spip5-instance`: running one SPIP 5.0 site (requirements, Composer install and web installer, 4.4 → 5.0 upgrade and rollback, `.env*` / `config/custom.php` / `spip.*` parameters, `bin/spip`, caches and logs, web server rules, diagnostics)
 - `spip-mutualisation-maintenance`: SPIP farm inventory, shared updates, backups/rollback, and incident investigation
 - `plugin-escal`: the Escal squelette (noisettes, `escal/config` settings, special pages, layouts, technical mots-clés, spip-cli install)
+- `plugin-ncore`: the N-Core noisette engine used without or under noiZetier (services `ncore/<prefixe>.php`, YAML types, API, containers, caches, 1.2.0 defects and workarounds)
 
 ## Tested SPIP versions
 
@@ -46,6 +47,7 @@ day: 4.4.31, `spip/spip` `62485d649`, `spip/ecrire` `5d7078d2`).
 | `spip-mutualisation-maintenance` | core upgrade routes, post-upgrade checks | 4.4.x (2026-08) |
 | `spip-migration-5`, `spip5-instance` | 4.4 side (`_T()`, URL helpers, schema, upgrade rehearsal) | 4.4.21–4.4.28 |
 | `plugin-escal` | spip-cli install recipe (Escal 5.6.15) | 4.4.14 |
+| `plugin-ncore` | not rechecked (written after the 4.4.31 update; N-Core 1.2.0 + `eb323fe`, `docs/tests/plugin-ncore-verifications.md`) | 4.4.28 |
 | `spip-lang`, `spip-saisies` | not rechecked (no 4.4.23–4.4.31 change found for them) | as recorded in their tests |
 
 Only the facts listed were re-run; the rest of each skill keeps its earlier reference.
