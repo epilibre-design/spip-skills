@@ -15,7 +15,9 @@ effacer_config('escal');                           // wipe (uninstall does this)
 #CONFIG{escal/config/taillepolice,75}          <!-- with a default -->
 ```
 
-The second meta, `escal_base_version`, holds the install schema (`1.0.17`) and drives `escal_upgrade()`. Never edit it by hand.
+The second meta, `escal_base_version`, holds the install schema (`1.0.18` in 5.10.2) and drives `escal_upgrade()`. Never edit it by hand.
+
+`escal_upgrade()` (`escal_administrations.php`): `create` runs `install_groupe_mots`, `install_contenus`, `escal_configuration`; `1.0.17` runs `update_groupe_mots`; `1.0.18` (5.9.0) runs `escal_vider_cache()`, which purges `local/cache-css/` so the moved stylesheets are recompiled after an update.
 
 Export/import: the `ieconfig` pipeline registers `escal,escal_base_version`, so the whole configuration travels through the **IEConfig** plugin.
 
@@ -30,7 +32,7 @@ The menu tree is the constant `_ESCAL_PAGES_CONFIG` in `escal_options.php`:
 | — | `accueil` | Landing screen, version check, no form |
 | Généralités | `layout` | Font size, column order, width mode, column widths |
 | | `popup` | Modal box on site entry (mot `popup`) |
-| | `elements` | Page furniture: shadows, rounded corners, admin links, accessibility button |
+| | `elements` | Page furniture: shadows, rounded corners, admin links, accessibility button; since 5.10.0 the site-thumbnail tab (`vignettessites`, `vignettesfournisseur`, `vignettesmodele`, `vignettesduree`, see pages-speciales.md) |
 | | `bandeau` | Header: title, slogan, logo, background image, alignment |
 | | `menuh` | Horizontal menu: variant, 2nd level, sticky, logos |
 | | `multilinguisme` | Language menu and behaviour |
@@ -38,7 +40,7 @@ The menu tree is the constant `_ESCAL_PAGES_CONFIG` in `escal_options.php`:
 | Colonne principale | `sommaire_principal` | Composite screen — embeds `sommaire_blocs`, `sommaire_annonces`, `sommaire_une`, `sommaire_une_derniers`, `…_bis`, `…_ter`, `sommaire_une_mots_cles` |
 | | `autres_principal` | One 25 KB form with fieldsets for rubrique, article, contact, recherche, forum |
 | Blocs latéraux | `choix_blocs` | Which noisette in which slot, for all five page families |
-| | `parametrage_blocs` | Per-noisette settings (counts, titles, toggles, pagination) |
+| | `parametrage_blocs` | Per-noisette settings (counts, titles, toggles, pagination). Since 5.9.0 the image-width field `largeurimagenoisettes` is gone from this form, but nine noisettes still read it (`#CONFIG{escal/config/largeurimagenoisettes,170}`): a value saved earlier keeps applying, otherwise 170 px |
 | Style | `fonds` | Background images, colours, cursors, seasonal graphics |
 | | `bords` | Borders, frames, `cadre-couleur` styling |
 | Plugins | `plugins` | Enable noisettes that depend on optional plugins |
@@ -147,6 +149,11 @@ The `nav_mots` noisette hides the groups `affichage`, `Agenda_couleur`, `trombin
 
 | Filtre | Usage |
 |---|---|
+| `escal_vignette_site($url, $crop, $alt, $style)` | `<img>` of the **local** thumbnail of a referenced site, empty until the copy exists (5.10.0) |
+| `escal_title_lien($descriptif, $titre)` | `title` of a link: « Titre – descriptif », or empty so no `title` is written (RGAA 6.1, 5.8.0) |
+| `escal_nettoyer_title($img)` | trims an image's `title`, removes it when empty |
+| `escal_trier_langues($langues, $critere)` | sorts the language menu alphabetically |
+| `escal_liste_fichiers($dossier, ...$ext)` | lists image files for Escal's own saisies (fonds, bandeau, pointeurs) — avoids `GLOB_BRACE` |
 | `couperpropre($text, $length, $ending, $exact)` | truncate without breaking tags or words |
 | `citations($txt)` | pick one citation from an article used as a pool |
 | `nofollow($texte)` | add `rel="nofollow"` to outbound links |
@@ -167,9 +174,11 @@ The `nav_mots` noisette hides the groups `affichage`, `Agenda_couleur`, `trombin
 | `ieconfig_metas` | exports `escal,escal_base_version` |
 | `inserer_modeles_lister_categories` | adds the "escal" category to the model inserter |
 | `aide_index` | registers the in-app help pages |
+| `header_prive` | loads `scripts/escal_vignettes_prive.js` in the private area (thumbnail refresh button, 5.10.0) |
+| `declarer_tables_objets_sql` | adds `image_inline` to the models of `spip_documents`, so the `<image_inline…>` shortcut links the image to the article like `<doc…>` does (5.7.1) |
 
 
-**Dead declaration:** `paquet.xml` also declares a `header_prive_css` pipeline, but no
+**Dead declaration** (still true in 5.10.2): `paquet.xml` also declares a `header_prive_css` pipeline, but no
 `escal_header_prive_css()` function exists in `inc/escal_pipelines.php`. The private-area
 stylesheet is actually loaded by `<style source="styles/prive_perso.css" type="prive" />`
 in `paquet.xml`. Don't look for that pipeline's effect — there isn't one.
@@ -180,7 +189,7 @@ in `paquet.xml`. Don't look for that pipeline's effect — there isn't one.
 
 ### Modèles (`modeles/`)
 
-`escal_bloc` (coloured box, has a `.yaml` for the insertion wizard) · `tag` · `choix_article` · `galleria` · `doc_player` · `image_exif` · `image_inline` · `qrcode_impression` · `shoutbox` · `escal_version` · `spip_version` · Rainette models (`escal_conditions_tempsreel`, `escal_previsions_24h`, `escal_infos_ville`).
+`escal_bloc`, `tag`, `choix_article`, `image_inline` (each with a `.yaml` for the insertion wizard; `image_inline.yaml` since 5.7.1) · `galleria` · `doc_player` · `image_exif` · `image_inline` · `qrcode_impression` · `shoutbox` · `escal_version` · `spip_version` · Rainette models (`escal_conditions_tempsreel`, `escal_previsions_24h`, `escal_infos_ville`).
 
 ### Options chargées à chaque hit (`escal_options.php`)
 

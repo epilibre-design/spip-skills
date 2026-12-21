@@ -1,6 +1,6 @@
 # Escal — catalogue des noisettes
 
-A **noisette** is a block squelette in `inclusions/inc-‹nom›.html`. 107 ship with Escal 5.6.2 (same count as 5.6.0).
+A **noisette** is a block squelette in `inclusions/inc-‹nom›.html`. 112 ship with Escal 5.10.2 (107 in 5.6.0 and 5.6.2). The five added since are structure pieces, none selectable in a slot — see §7.
 A slot holds the **short name only** — `derniers_articles`, not `inc-derniers_articles.html`.
 
 ## 0. Slots are closed lists, not free text
@@ -102,7 +102,7 @@ Slot keys per family: `blocnav‹n›`/`blocextra‹n›` (sommaire, 1–10) · 
 | `rainette` | Rainette | Weather widget — requires the **Rainette** plugin | `ville`, `service`, `togglerainette` |
 | `recherche_multi` | Recherche multi-critères | Multi-field search form (see pages-speciales.md) | `titrerecherchemulti`, `recherchemulti1`…`9`, `togglemulticritere` |
 | `sites` | Sur le web | Referenced sites, optionally excluding those tagged `favori` / `site-exclu` | `titresites`, `nombresites`, `exclurefav`, `togglesites` |
-| `sites_favoris` | Sites favoris | Sites tagged **`favori`**, in the current hierarchy | `titresitesfav`, `nombresitesfav`, `ordresitesfav`, `tempositesfav`, `togglesitesfav` |
+| `sites_favoris` | Sites favoris | Sites tagged **`favori`**, in the current hierarchy; without a site logo, the local thumbnail (`escal_vignette_site`, 5.10.0) | `titresitesfav`, `nombresitesfav`, `ordresitesfav`, `tempositesfav`, `togglesitesfav` |
 | `sites_recents` | Derniers articles syndiqués | Newest syndicated items | `titresitesrecents`, `nombreartsitesrecents`, `togglesitesrecents` |
 | `stats` | Statistiques | Visit counters — requires **svpstats** | `titrestats`, `totalvisites`, `moyennevisites`, `visiteursenligne`, `togglestats` |
 | `top` | Articles les plus vus | Most-read articles | `titretop`, `nombretop`, `toggletop` |
@@ -117,7 +117,7 @@ Every `toggle…` key set to `oui` makes the block collapsible.
 | Valeur | Fichier | Contenu |
 |---|---|---|
 | `rien` | — | empty slot |
-| `annonce` | `inc-annonce.html` | Articles tagged **`annonce`**, optionally within a date window (`periodeaffichage`) |
+| `annonce` | `inc-annonce.html` | Articles tagged **`annonce`**, optionally within a date window (`periodeaffichage`). Screen `?cfg=sommaire_annonces`: `descriptif_annonce` (défaut `non`) and `texte_annonce` (défaut `oui`) choose descriptif, texte or both; the article logo is shown at `taille_logo_annonce` px (défaut 150), text beside it or under it (`texte_sous_image` = `acote` \| `dessous`) |
 | `annonce_defilant` | `inc-annonce_defilant.html` | Articles tagged **`annonce-defilant`**, as a carousel (`hauteurannoncedefil`, `tempoannoncedefil`, `ordreannonces`) |
 | `a_la_une` | `inc-a_la_une.html` | The tabbed container — see below |
 
@@ -202,4 +202,6 @@ Others are pure plumbing with no setting of their own: `inc-triurlrubrique`, `in
 
 Not selectable — they build the chrome, and are the ones you override to restyle the frame:
 
-`inc-head` (all stylesheets + favicons) · `inc-entete` · `inc-bandeau` (title, logo, accessibility button) · `inc-menu`, `inc-menuH2`, `inc-menu2eniveau`, `inc-menu2eniveauH2` (horizontal menus) · `inc-menu_vertical`, `inc-menu_vertical_2`, `inc-menu2eniveau_vertical` · `inc-menumobile`, `inc-menumobile2eniveau` · `inc-espace`, `inc-espace_article`, `inc-espace_self` (the free strip above/below the header) · `inc-pied` · `inc-javascripts` · `inc-hierarchie_art`, `inc-hierarchie_rub` (fil d'Ariane) · `inc-plan`, `inc-plan_secteur`, `inc-plan_rub2eniveau`.
+`inc-head` (all stylesheets + favicons) · `inc-liens_evitement` (skip links, at the top of the body of every page, 5.7.0) · `inc-entete` · `inc-bandeau` (title, logo, accessibility button) · `inc-menu`, `inc-menuH2`, `inc-menu2eniveau`, `inc-menu2eniveauH2` (horizontal menus) · `inc-menu_vertical`, `inc-menu_vertical_2`, `inc-menu2eniveau_vertical` · `inc-menumobile`, `inc-menumobile2eniveau` · `inc-espace`, `inc-espace_article`, `inc-espace_self` (the free strip above/below the header; each includes `inc-menu_langues`, the language menu, 5.6.17, and `inc-forum_site`, the button to the site forum when a secteur carries the mot `forum`, 5.6.16) · `inc-menu_ssrub` (sub-rubriques of `inc-menu_vertical`, 5.8.0) · `inc-pied` · `inc-javascripts` · `inc-hierarchie_art`, `inc-hierarchie_rub` (fil d'Ariane) · `inc-plan`, `inc-plan_secteur`, `inc-plan_rub2eniveau`.
+
+`inc-vignettes_actions` is not public: it is the button block of the thumbnail tab in the `elements` config screen.

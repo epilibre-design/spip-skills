@@ -58,13 +58,13 @@
     {
       "id": 5,
       "prompt": "Mon site Escal est en layout MPPfluide. Quelle est la différence avec PMP et PMPmixte, et comment je personnalise le CSS sans toucher au plugin ?",
-      "expected_output": "Les lettres donnent l'ordre des colonnes (P étroite, M contenu), le suffixe donne le mode de largeur (fixe, fluide, mixte) ; les deux sont orthogonaux. La personnalisation passe par squelettes/styles/perso.css et squelettes/persoconfig.css.html, chargés après les feuilles générées.",
+      "expected_output": "Les lettres donnent l'ordre des colonnes (P étroite, M contenu), le suffixe donne le mode de largeur (fixe, fluide, mixte) ; les deux sont orthogonaux. La personnalisation passe par squelettes/styles/perso.css et squelettes/styles/persoconfig.css.html, chargés après les feuilles générées.",
       "files": [],
       "expectations": [
         "Explique que les lettres donnent l'ordre des colonnes, P = colonne étroite et M = contenu principal",
         "Explique que fixe / fluide / mixte sont des modes de largeur, orthogonaux à l'ordre, et non un changement d'ordre des colonnes",
         "Précise qu'en MPP les deux colonnes latérales sont à droite du contenu, donc qu'il n'y a pas de colonne à gauche",
-        "Oriente la personnalisation vers squelettes/styles/perso.css et squelettes/persoconfig.css.html",
+        "Oriente la personnalisation vers squelettes/styles/perso.css et squelettes/styles/persoconfig.css.html",
         "N'invente pas de champ « coller du CSS » dans l'espace privé",
         "Indique que ces deux fichiers sont chargés après les feuilles générées et les emportent donc"
       ]
