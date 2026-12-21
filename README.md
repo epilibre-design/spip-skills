@@ -46,7 +46,7 @@ day: 4.4.31, `spip/spip` `62485d649`, `spip/ecrire` `5d7078d2`).
 | `spip-testing` | harness (`tests/`) and install script | 4.4.15 |
 | `spip-mutualisation-maintenance` | core upgrade routes, post-upgrade checks | 4.4.x (2026-08) |
 | `spip-migration-5`, `spip5-instance` | 4.4 side (`_T()`, URL helpers, schema, upgrade rehearsal) | 4.4.21–4.4.28 |
-| `plugin-escal` | spip-cli install recipe (Escal 5.6.15) | 4.4.14 |
+| `plugin-escal` | spip-cli install recipe (Escal 5.6.15); plugin facts re-read on the Escal 5.10.2 source (`docs/tests/plugin-escal-5.10.2-verifications.md`) | 4.4.14 |
 | `plugin-ncore` | not rechecked (written after the 4.4.31 update; N-Core 1.2.0 + `eb323fe`, `docs/tests/plugin-ncore-verifications.md`) | 4.4.28 |
 | `spip-lang`, `spip-saisies` | not rechecked (no 4.4.23–4.4.31 change found for them) | as recorded in their tests |
 

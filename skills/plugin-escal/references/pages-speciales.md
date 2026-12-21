@@ -68,6 +68,8 @@ Fields: `nom`, `prenom`, `email`, `sujet`, `champsup1`, `champsup2`, `checkbox`,
 
 Sending relies on **`facteur`**. Since 5.6.1 the message goes out **from** the webmaster address, with the visitor's address in `Reply-To` (it used to be the sender, and copied in `Cc`). `escal_options.php` registers the form with **`nospam`** via `$GLOBALS['formulaires_no_spam'][] = 'contact'`. Attachment validation rejects oversized files and disallowed MIME types with dedicated messages (`contact_fichier_trop_gros`, `contact_format_non_autorise`).
 
+Since 5.8.0 the markup is accessible: each error message sits under its field and is tied to it (`aria-describedby`), `nom` / `prenom` / `email` carry `autocomplete`, `email` is a real `type="email"` field, and a sentence before *Envoyer* (`contact_rgpd`) states that the data only serve to answer and are not stored. Override `formulaires/contact.html` in `squelettes/` only if that must change; the fields and keys above are unchanged.
+
 A link to the page is added in the footer by `liencontact`.
 
 ## Annuaire de sites
@@ -78,7 +80,23 @@ A link to the page is added in the footer by `liencontact`.
 2. Open a pétition on that article in the private area.
 3. Each signature carries a name, email, site URL and message — that becomes one directory entry.
 
-The page renders `#FORMULAIRE_SIGNATURE` for submissions, then lists signatures paginated 5 per page, deduplicated by URL (`|unique{signatures}`), each with a screenshot fetched from `image.thum.io`. Past 50 entries, an internal search box over the signatures appears automatically.
+The page renders `#FORMULAIRE_SIGNATURE` for submissions, then lists signatures paginated 5 per page, deduplicated by URL (`|unique{signatures}`), each with a screenshot of the site. Past 50 entries, an internal search box over the signatures appears automatically.
+
+### Vignettes des sites (5.10.0)
+
+Up to 5.6.2 the `<img>` pointed at `image.thum.io`, so each visitor's browser contacted that provider. Since 5.10.0
+(`inc/escal_vignettes.php`) the page serves a **local copy** through the filter `escal_vignette_site`:
+
+- the copy lives in `local/cache-escal-vignettes/` (per site in a farm, since `local/` is per site);
+- it is downloaded by SPIP's job queue, so by the cron that visits trigger — never during the page; until it exists the
+  filter returns an empty string and the site logo, if any, shows instead;
+- after `vignettesduree` days (défaut 30) it is replaced in the background, the old copy staying until the new one
+  arrives (retry after one day on failure);
+- settings in the `elements` screen: `vignettessites` (défaut `oui`), `vignettesfournisseur` (`thumio` défaut,
+  `microlink`, or `perso` with an address pattern in `vignettesmodele`); changing provider, or the button of that tab,
+  marks every thumbnail stale.
+
+Same mechanism in `site.html`, `inc-rubrique_normal.html` and the `sites_favoris` noisettes.
 
 For a classic list of referenced sites, use the `sites`, `sites_favoris` or `sites_recents` noisettes instead, or the `site.html` page.
 

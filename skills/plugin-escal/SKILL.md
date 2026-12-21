@@ -7,15 +7,16 @@ description: Use when working on a SPIP site that uses the Escal squelette — i
 
 ## Overview
 
-Escal is a **jeu de squelettes** (full theme) for SPIP, prefix `escal`, category `squelette`.
-Current release read here: **5.6.2** (`de508fb`, 2026-10-15), schema `1.0.17`, GNU/GPL, compatible `[4.1.0;4.*]`.
+Escal is a **jeu de squelettes** (full theme) for SPIP, prefix `escal` (its `paquet.xml` no longer declares a `categorie`).
+Current release read here: **5.10.2** (`b2ccfdb`, 2026-12-21), schema `1.0.18`, GNU/GPL, compatible `[4.1.0;4.*]`.
+Changes since the 5.6.2 read this skill was first written against: `docs/tests/plugin-escal-5.10.2-verifications.md`.
 Author: Jean-Christophe Villeneuve. Docs: <https://contrib.spip.net/Escal-4077>.
 
 **The one thing to understand:** Escal is a *composition engine driven by one meta*.
 A single SPIP meta named `escal`, casier `escal/config`, decides both
 
 1. **which block goes where** — every slot in every page is an `<INCLURE>` whose *fond name* is read from the meta, and
-2. **what the site looks like** — six stylesheets are SPIP squelettes (`*.css.html`, `#CACHE{0}`) recompiled per request with `#CONFIG` values injected.
+2. **what the site looks like** — six stylesheets are SPIP squelettes (`styles/*.css.html`, `#CACHE{0}`) recompiled per request with `#CONFIG` values injected.
 
 ```spip
 [(#CONFIG{escal/config/blocnav3}|=={rien}|non)
@@ -33,7 +34,7 @@ This skill describes SPIP 4.x. Check the site's version first and name the marke
 **any** of: `ecrire/src/SpipVersion.php` declares `VERSION = '5.…'`, `bin/spip` exists, `vendor/spip/framework/`
 exists, plugins live in `plugins-dist/spip/`.
 
-- Escal does not run on 5.0: its latest release (5.6.2, 2026-10-15) declares `compatibilite="[4.1.0;4.*]"`, which
+- Escal does not run on 5.0: its latest release (5.10.2, 2026-12-21) declares `compatibilite="[4.1.0;4.*]"`, which
   SPIP 5.0 refuses, so it is never activated (a site upgraded to 5.0 falls back to the default squelettes; the
   `escal` meta stays in base). Read the `paquet.xml` of the release at hand before any advice. Never force it
   (editing `compatibilite`, `_DEV_VERSION_SPIP_COMPAT`). The options: keep the site on 4.4, wait for a release whose
@@ -62,7 +63,8 @@ These are the things agents reliably get wrong about Escal. Every row was an act
 | Meta is `config_escal` | Meta is **`escal`**; settings sit in casier **`escal/config`**; read with `#CONFIG{escal/config/‹cle›}` or `lire_config('escal/config/‹cle›')`. |
 | `bloc_gauche_2`, `bloc_droite_1` | Slot keys are **`blocnav‹n›`** (colonne navigation) and **`blocextra‹n›`** (colonne extra), with a page-family suffix: `blocnavart3`, `blocextrarub2`, `blocnavpages7`, `blocnavforumsite4`. |
 | "`plugins:svp:telecharger` said it worked, so the plugin is there" | On **unpatched** spip-cli it prints successes while downloading nothing (MR !91). Always confirm with `plugins:lister --short`, never with the download command's own output. |
-| Escal has a "paste your CSS here" field | It does not. Surcharge via **`squelettes/styles/perso.css`** and **`squelettes/persoconfig.css.html`**. |
+| "Site thumbnails are loaded from thum.io by the visitor's browser" | **Not since 5.10.0.** Pages serve a local copy in `local/cache-escal-vignettes/`, fetched in the background by SPIP's job queue; the provider is a setting (`vignettesfournisseur`, default `thumio`). See references/pages-speciales.md (Annuaire). |
+| Escal has a "paste your CSS here" field | It does not. Surcharge via **`squelettes/styles/perso.css`** and **`squelettes/styles/persoconfig.css.html`** (in `styles/` since 5.8.0; a copy left at `squelettes/persoconfig.css.html` is no longer read). |
 | "fluide/mixte change the column order" | Column order is the **letters** (`PMP`, `MPP`, `PPM`, `MP`, `PM`). `fixe`/`fluide`/`mixte` are **width modes**, orthogonal to order. |
 | "`blocnav` = colonne de gauche" | **Not always.** `navigation`/`extra` are *slots*, not sides — which side they land on depends on the layout, and RTL swaps them. See the placement table below. |
 | "Drop `inc-monbloc.html` in `squelettes/`, then type `monbloc` in a slot" | **No.** Every `bloc*` slot is a `<select>` with a hard-coded option list (`formulaires/configurer_escal_choix_blocs.php`). The webmestre *picks* a block; nothing scans the filesystem. To ship your own content use `perso` / `article_libre1…5`, or override a listed noisette's file. |
@@ -120,7 +122,7 @@ spip plugins:activer saisies verifier yaml agenda fullcalendarcompat \
      svpstats nospam facteur tri_par_rubrique aide escal -y
 
 # 4. run the plugin upgrades, then check
-spip plugins:maj:bdd                 # prints « Installation du plugin Escal … MAJ 1.0.17 »
+spip plugins:maj:bdd                 # prints « Installation du plugin Escal … MAJ 1.0.17 » (run on 5.6.15; 5.10.2 declares schema 1.0.18 — not re-run)
 spip plugins:lister --short          # every prefix above must appear
 spip cache:vider
 ```
@@ -146,6 +148,10 @@ foreach (sql_allfetsel("id_article", "spip_articles", "statut=" . sql_quote("pre
   objet_instituer("article", $x["id_article"], ["statut" => "publie"]);
 }'
 ```
+
+Since 5.10.1 the *Mentions légales* text comes from the language module `mentions-escal` (key `texte`),
+filled at activation with `adresse_site`, `nom_site` and `email_webmaster`: set those three first, or the article
+is created with empty values to fix by hand.
 
 Note the `sql_quote()`: the whole PHP program travels inside shell single quotes, so any nested
 `\"` is mangled before PHP sees it. Build SQL string literals with `sql_quote()` rather than
@@ -239,7 +245,7 @@ Order is spelled by the letters, read left to right: **P** = narrow column, **M*
 
 - Orders: `PMP`, `MPP`, `PPM`, `MP`, `PM`
 - Width modes: *fixe* (suffix none), *fluide*, *mixte* (side columns fixed, centre elastic)
-- Mixte exists only for the 3-column orders → **13** `layout*.css.html` files
+- Mixte exists only for the 3-column orders → **13** `styles/layout*.css.html` files
 
 The 13 valid values of `escal/config/layout`, verbatim:
 
@@ -296,12 +302,12 @@ which are reached through the `forum` mot on the secteur.
 
 ## Restyling without forking
 
-SPIP resolves `squelettes/` before plugins, and both hooks load *after* every generated stylesheet.
+SPIP resolves `squelettes/` before plugins. In `inclusions/inc-head.html` both hooks load after `couleurs`, `config`, the layout and the page-specific sheets, so they win over them; four sheets still come later and win over the hooks: `styles/‹lang›.css`, `styles/mobile.css` (≤ 640 px), `styles/accessconfig.css` and the seasonal pair `styles/‹saison›.css` + generated `styles/saison.css`. A rule that loses only on mobile is losing to `mobile.css`: repeat it in a `@media (max-width: 640px)` block of `perso.css`.
 
 | Goal | File to create |
 |---|---|
 | Plain CSS overrides | `squelettes/styles/perso.css` |
-| CSS that reads `#CONFIG` | `squelettes/persoconfig.css.html` (ship-empty file exists for this) |
+| CSS that reads `#CONFIG` | `squelettes/styles/persoconfig.css.html` (ship-empty `styles/persoconfig.css.html` exists for this) |
 | Colour one section | `squelettes/styles/secteur‹ID_SECTEUR›.css` |
 | Replace a block | `squelettes/inclusions/inc-‹nom›.html` |
 | Add your own content to a lateral slot | Nothing new to name: use the listed `perso` (articles tagged `special`) or `article_libre1`…`5`, and override `squelettes/inclusions/inc-perso.html` if the markup must change |
@@ -311,7 +317,7 @@ Never edit files inside the plugin directory — upgrades overwrite them.
 
 ## Reference files
 
-- `references/noisettes.md` — the 107 noisettes: catalogue, per-family availability, « À la une » tabs, per-noisette settings
+- `references/noisettes.md` — the 112 noisettes: catalogue, per-family availability, « À la une » tabs, per-noisette settings
 - `references/pages-speciales.md` — agenda, mini-calendrier, auteur, forum d'article, recherche, 404, contact, annuaire, mots-clés, trombinoscope, forum de site: URL, activation, dependencies
 - `references/configuration.md` — the 24 config screens, key-naming conventions, the 44 technical mots-clés, PHP surface (filtres, balises, pipelines)
 - `references/documentation-amont.md` — map of the author's tutorial site to noisettes, pages and settings. **Beginner-oriented human docs, secondary to the code:** never quote an identifier or a default from it without confirming it in the source.
